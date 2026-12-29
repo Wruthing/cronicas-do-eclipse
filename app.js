@@ -379,13 +379,11 @@ function mostraSim(n){
   <p class="ajuda">${sim.fim==='morte'?'Registrar torna oficial: quem morreu aqui passa a constar como morto.':'Registrar leva a batalha para a lista e atualiza vitórias e derrotas.'} O link conta esta mesma história para quem abrir.</p>
   <div class="linha"><button class="liso" data-a="copiaSim">Copiar história</button><button class="liso" data-a="ampliaSim">Copiar para o chat ampliar</button></div></div>`;
 }
-/* A vida só muda quando a leitura chega ao fim do capítulo, para não entregar quem caiu */
+/* A barra mostra como cada um entrou no capítulo aberto, para não entregar quem cai nele */
 function vidaSim(){
-  if(!$('vidas')||!sim)return;
-  const c=sim.r.capitulos;let k=0;c.forEach((x,i)=>{const e=$('sc'+i);if(e&&e.getBoundingClientRect().bottom<=innerHeight-20)k=i});const v=c[k].vida;
+  const c=sim.r.capitulos,n=lidos.get(sim.s),v=c[n>=c.length?c.length-1:n-2].vida;
   document.querySelectorAll('.vida').forEach((e,i)=>{e.style.setProperty('--vida',Math.round(v[i]*100)+'%');e.classList.toggle('morto',v[i]<=0);e.classList.toggle('fraca',v[i]>0&&v[i]<.3);e.title=v[i]<=0?'Fora da luta':Math.round(v[i]*100)+'% de vida'});
 }
-addEventListener('scroll',vidaSim,{passive:true});
 const pessoaSim=id=>sim.quem.find(p=>p.id===id);
 function lutaPendente(ids){if(tor)for(let r=0;r<rodadas();r++)for(let i=0;i<tor.quem.length/2**(r+1);i++)if(!tor.v[r]?.[i]&&lutaT(r,i).every(x=>x&&ids.includes(x)))return[r,i];return null}
 function chances(){
