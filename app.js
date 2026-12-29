@@ -284,12 +284,14 @@ const deValores=o=>({id:'x',nome:o.nome||'Sem nome',raca:cat(1)[o.valores[1]-1][
 /* Duelo */
 const LUGAR=['Um farol abandonado','Uma estação de trem subterrânea','Um circo desmontado','Uma biblioteca infinita','Um navio-prisão','Uma feira noturna deserta','Um observatório no pico de uma montanha','Uma represa rachada','Um cemitério de satélites','Uma catedral de corais','Uma mina de sal','Um cassino flutuante','Um templo de areia','Uma usina de vidro','Um estádio coberto de mata','Uma ponte entre dois vulcões','Um aquário gigante','Uma vila congelada no tempo','Um labirinto de espelhos','Um aeroporto engolido pelo deserto'];
 const CONDICAO=['com neblina que esconde tudo a três metros','onde a gravidade muda a cada poucos minutos','alagando aos poucos','sob chuva de granizo','com o chão cedendo a cada impacto','no escuro quase total','tomado por plantas carnívoras','com ventos que arrastam quem estiver no alto','sob um eclipse que dura a luta inteira','cercado por lava','com máquinas antigas voltando a funcionar','onde todo som ecoa e confunde','coberto de gelo fino','com o teto desabando em partes'];
-const duelo={quem:[],formato:'Todos contra todos',arena:'',extra:'',historia:true,palpites:[],fim:'morte'};
+const duelo={quem:[],formato:'Todos contra todos',arena:'',extra:'',historia:true,palpites:[],fim:'morte',modos:{}};
+const MODO={decide:['Vocês decidem','A luta para nas encruzilhadas, e vocês escolhem.'],caos:['Aleatoriedades','Qualquer coisa pode aparecer e mudar a luta.'],energia:['Energia desconhecida','De 1 a 10 bênçãos sorteadas para cada um. As absurdas costumam cobrar.'],chefe:['Contra a Entidade','Todos juntos contra um ser cósmico.'],embaralha:['Fichas embaralhadas','Poder, passiva e artefato novos, só nesta luta.'],zebra:['Vale a zebra','Atributos mais próximos. O fraco tem chance.']},MODO_BIT={caos:1,energia:2,chefe:4,embaralha:8,zebra:16,decide:32};
 const abasLink=(l,v)=>`<div class="abas" style="margin:18px 0 24px">${l.map(([k,t])=>`<a href="#/${k}" ${k===v?'aria-current="page"':''}>${t}</a>`).join('')}</div>`;
 const ABAS_DUELO=[['duelo','Montar duelo'],['torneio','Torneio']],ABAS_BATALHA=[['batalhas','Relatos'],['recordes','Recordes']];
 PAG.duelo={titulo:'Duelo',html(){return`<h1>Duelo</h1>${abasLink(ABAS_DUELO,'duelo')}<p class="guia">Escolha os lutadores e a arena. O site decide a luta pelas fichas e conta a história, capítulo por capítulo.</p>
   <div class="linha"><select data-i="entra" aria-label="Adicionar lutador" style="width:min(360px,100%)">${escolha()}</select><button data-a="desafiante">Sortear um campeão</button></div><div id="ringue"></div>
   <div class="tres"><label>Formato<select data-i="formato">${opcoes(['Todos contra todos','Duplas'].map(x=>[x,x]),duelo.formato)}</select></label><label>A luta vai até<select data-i="fimLuta">${opcoes([['morte','A morte'],['rendicao','A rendição']],duelo.fim)}</select></label><label>Arena<span class="linha" style="flex-wrap:nowrap;margin-top:5px"><input id="arena" data-i="arena" maxlength="240" value="${esc(duelo.arena)}" placeholder="Escreva ou sorteie"><button data-a="arena">Sortear</button></span></label></div>
+  <fieldset class="modos"><legend>Modos</legend><div>${Object.entries(MODO).map(([k,[n,t]])=>`<label><input type="checkbox" data-i="modo" data-v="${k}" ${duelo.modos[k]?'checked':''}><span><b>${n}</b>${t}</span></label>`).join('')}</div><button class="liso" data-a="modoSurpresa">Me surpreenda</button></fieldset>
   <div class="linha"><button class="forte" data-a="simular">Simular batalha</button><button data-a="verChances">Ver chances</button></div><div id="chances" aria-live="polite"></div>
   <fieldset class="palpites" style="margin-top:24px"><legend>Palpites</legend><p class="ajuda">Cada um aposta antes da luta. Os acertos entram em Recordes quando a batalha for registrada.</p><div id="palpites"></div></fieldset>
   <h2>Narrar no chat</h2><p class="guia">Para uma luta com regras próprias, copie o pedido e cole no chat que narra as batalhas de vocês.</p>
@@ -346,50 +348,59 @@ REGRAS
 const genero=p=>p.genero||(/Harpia|Sereia/.test(p.raca)?'f':'m');
 const b64=o=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const deB64=s=>JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));
-const codigo=(quem,arena,duplas,fim)=>b64([quem.map(id=>{const p=P.get(id);return p.novo?[id,p.nome,genero(p),...p.valores]:id}),arena,duplas?1:0,fim==='rendicao'?1:0,sorte(4294967295)]);
+const codigo=(quem,arena,duplas,fim,modos={})=>b64([quem.map(id=>{const p=P.get(id);return p.novo?[id,p.nome,genero(p),...p.valores]:id}),arena,duplas?1:0,fim==='rendicao'?1:0,sorte(4294967295),Object.keys(MODO_BIT).reduce((s,k)=>s+(modos[k]?MODO_BIT[k]:0),0)]);
 function lerSim(s){
   try{
-    const[l,arena,d,r,n]=deB64(s);if(!Array.isArray(l)||l.length<2||l.length>16||!Number.isInteger(n))return null;
+    const[l,arena,d,r,n,mb=0,es=[]]=deB64(s);if(!Number.isInteger(mb)||!Array.isArray(es)||es.length>16||es.some(x=>!Number.isInteger(x)||x<0||x>9))return null;if(!Array.isArray(l)||l.length<2||l.length>16||!Number.isInteger(n))return null;
     const quem=l.map(e=>{if(typeof e==='string')return P.get(e);const[id,nome,g,...v]=e;if(!idOk(id)||!valoresOk(v)||!txt(nome,64).trim())return null;return P.get(id)||{...deValores({nome:txt(nome,64).trim(),valores:v}),id,genero:g==='f'?'f':'m',semente:semente(v),valores:v,novo:true,visita:true,situacao:'vivo',lutas:[],v:0}});
     if(quem.some(p=>!p)||new Set(quem.map(p=>p.id)).size<quem.length||d&&(quem.length<4||quem.length%2))return null;
-    return{quem,arena:txt(arena,240),duplas:!!d,fim:r?'rendicao':'morte',semente:n};
+    return{quem,arena:txt(arena,240),duplas:!!d,fim:r?'rendicao':'morte',semente:n,modos:Object.fromEntries(Object.entries(MODO_BIT).filter(([,b])=>mb&b).map(([k])=>[k,true])),escolhas:es};
   }catch{return null}
 }
 const paraSim=p=>{const u=p.lutas.at(-1);return{id:p.id,nome:p.nome,raca:p.raca,poder:p.poder,passivas:p.passivas,artefato:p.artefato,atributos:p.atributos,bonus:bonus(p),g:genero(p),situacao:p.situacao,hall:p.hall,novo:p.novo,ultima:u&&{titulo:u.titulo,venceu:u.vencedores.includes(p.id),empate:!u.vencedores.length}}};
 const passado=()=>B.flatMap(b=>[...(b.duplas||[]).map(d=>({a:d[0],b:d[1],tipo:'dupla',titulo:b.titulo})),...(b.quedas||[]).map(([v,a])=>({a,b:v,tipo:'queda',titulo:b.titulo}))]);
+const elenco=quem=>[...P.values()].filter(p=>!p.novo&&!quem.some(q=>q.id===p.id)).map(paraSim);
 let sim=null;const lidos=new Map();
 PAG.simulacao={menu:'duelo',titulo:'Simulação',html(s){
   const o=lerSim(s);if(!o)return nada('Esta simulação não abre neste aparelho.','O link pode estar incompleto, ou falta aqui um dos lutadores.');
-  if(sim?.s!==s)sim={s,...o,r:Simulador.conta(o.quem.map(paraSim),{arena:o.arena,duplas:o.duplas,fim:o.fim,passado:passado()},o.semente)};
-  return`<div class="leitura sim"><div><h1>${esc(sim.r.titulo)}</h1><p class="guia">Simulação. ${o.duplas?'Duplas':o.quem.length===2?'Duelo':'Todos contra todos'}, até a ${o.fim==='morte'?'morte':'rendição'}. Nada muda no Hall até a batalha ser registrada.</p>
-  <div class="relato" id="relato"></div><div id="segue"></div></div><aside class="vidas" id="vidas" aria-label="Vida dos lutadores">${o.quem.map((p,i)=>`<div class="vida" data-n="${i}">${arte(p,'mudo')}<div><b>${esc(p.nome)}</b><i></i></div></div>`).join('')}</aside></div>`},
+  if(sim?.s!==s)sim={s,...o,r:Simulador.conta(o.quem.map(paraSim),{arena:o.arena,duplas:o.duplas,fim:o.fim,modos:o.modos,escolhas:o.escolhas,elenco:elenco(o.quem),passado:passado()},o.semente)};
+  return`<div class="leitura sim"><div><h1>${esc(sim.r.titulo)}</h1><p class="guia">Simulação. ${o.modos.chefe?'Contra a Entidade':o.duplas?'Duplas':o.quem.length===2?'Duelo':'Todos contra todos'}, até a ${o.fim==='morte'?'morte':'rendição'}.${Object.keys(o.modos).filter(k=>k!=='chefe').length?` ${junta(Object.keys(MODO).filter(k=>o.modos[k]&&k!=='chefe').map(k=>MODO[k][0]))}.`:''} Nada muda no Hall até a batalha ser registrada.</p>
+  <div class="relato" id="relato"></div><div id="segue"></div></div><aside class="vidas" id="vidas" aria-label="Vida dos lutadores"></aside></div>`},
   depois(){
     if(!$('vidas'))return;
     try{main.style.setProperty('--letra',localStorage.getItem('eclipse.letra')||1)}catch{}
     mostraSim(lidos.get(sim.s)||2);
   }};
 function mostraSim(n){
-  const c=sim.r.capitulos,ultimo=c.length-1;if(n>=ultimo)n=c.length;                // o epílogo e o resultado aparecem juntos
+  const r=sim.r,c=r.capitulos,ultimo=c.length-1;if(!r.pend&&n>=ultimo||n>c.length)n=c.length;   // o epílogo e o resultado aparecem juntos
   lidos.set(sim.s,n);
   $('relato').innerHTML=c.slice(0,n).map((x,i)=>`<section id="sc${i}" tabindex="-1">${x.titulo?`<h2>${esc(x.titulo)}</h2>`:''}${marca(x.texto)}</section>`).join('');
   vidaSim();
-  if(n<c.length){$('segue').innerHTML='<div class="linha" style="margin-top:26px"><button class="forte" data-a="proximoCap">Próximo capítulo</button><button data-a="tudoSim">Mostrar até o fim</button></div>';return}
-  const t=sim.quem.length===2&&lutaPendente(sim.quem.map(p=>p.id));
-  $('segue').innerHTML=`<div class="depois"><h2>E agora?</h2><div class="linha"><button class="forte" data-a="registraSim">Registrar esta batalha</button>${t&&sim.r.vencedores.length===1?`<button data-a="avancaSim">Avançar ${esc(pessoaSim(sim.r.vencedores[0]).nome)} no torneio</button>`:''}<button data-a="outraSim">Simular outra vez</button><button data-a="linkSim">Enviar link</button></div>
-  <p class="ajuda">${sim.fim==='morte'?'Registrar torna oficial: quem morreu aqui passa a constar como morto.':'Registrar leva a batalha para a lista e atualiza vitórias e derrotas.'} O link conta esta mesma história para quem abrir.</p>
+  if(n<c.length){$('segue').innerHTML=`<div class="linha" style="margin-top:26px"><button class="forte" data-a="proximoCap">Próximo capítulo</button><button data-a="tudoSim">${r.pend?'Ir até a próxima decisão':'Mostrar até o fim'}</button></div>`;return}
+  if(r.pend){
+    const p=pessoaSim(r.pend.quem);
+    $('segue').innerHTML=`<div class="decisao"><div class="quem">${arte(p,'mudo')}<div><span>Decisão ${r.pend.k+1}</span><h2>${esc(r.pend.pergunta)}</h2></div></div>${r.pend.ops.map((o,i)=>`<button data-a="decide" data-v="${i}"><b>${esc(o.n)}</b><span>${esc(o.r)}</span></button>`).join('')}<button class="liso" data-a="decide" data-v="?">Deixar o destino escolher</button></div>`;return}
+  const t=!sim.modos.chefe&&sim.quem.length===2&&lutaPendente(sim.quem.map(p=>p.id));
+  $('segue').innerHTML=`${r.escolhas.length?`<div class="escolhas"><h2>E se tivesse sido diferente?</h2><p class="ajuda">Volte a uma encruzilhada e troque a escolha. O começo continua igual, e o resto da luta se reescreve.</p><ol>${r.escolhas.map(x=>`<li><p><b>${esc(x.quem)}</b>: ${esc(x.ops[x.feita].n.toLowerCase())}</p><div class="linha">${x.ops.map((o,i)=>i===x.feita?'':`<button data-a="ese" data-k="${x.k}" data-v="${i}">${esc(o.n)}</button>`).join('')}</div></li>`).join('')}</ol></div>`:''}
+  <div class="depois"><h2>E agora?</h2><div class="linha"><button class="forte" data-a="registraSim">Registrar esta batalha</button>${t&&r.vencedores.length===1?`<button data-a="avancaSim">Avançar ${esc(pessoaSim(r.vencedores[0]).nome)} no torneio</button>`:''}<button data-a="outraSim">Simular outra vez</button><button data-a="linkSim">Enviar link</button></div>
+  <p class="ajuda">${Object.values(r.destinos).includes('morto')?'Registrar torna oficial: quem morreu aqui passa a constar como morto.':'Registrar leva a batalha para a lista e atualiza vitórias e derrotas.'}${sim.modos.energia||sim.modos.embaralha?' As fichas continuam como eram.':''} O link conta esta mesma história para quem abrir.</p>
   <div class="linha"><button class="liso" data-a="copiaSim">Copiar história</button><button class="liso" data-a="ampliaSim">Copiar para o chat ampliar</button></div></div>`;
 }
-/* A barra mostra como cada um entrou no capítulo aberto, para não entregar quem cai nele */
+/* A barra mostra como cada um entrou no capítulo aberto, para não entregar quem cai nele. Visitas só aparecem depois de chegar. */
 function vidaSim(){
-  const c=sim.r.capitulos,n=lidos.get(sim.s),v=c[n>=c.length?c.length-1:n-2].vida;
-  document.querySelectorAll('.vida').forEach((e,i)=>{e.style.setProperty('--vida',Math.round(v[i]*100)+'%');e.classList.toggle('morto',v[i]<=0);e.classList.toggle('fraca',v[i]>0&&v[i]<.3);e.title=v[i]<=0?'Fora da luta':Math.round(v[i]*100)+'% de vida'});
+  const r=sim.r,c=r.capitulos,n=lidos.get(sim.s),v=n>=c.length?r.vidaAgora||c.at(-1).vida:c[n-2].vida;
+  $('vidas').innerHTML=r.vidas.map((x,i)=>{
+    if(x.visita&&(v[i]===undefined||n<=x.desde))return'';
+    const h=v[i]??1,p=x.ent?null:pessoaSim(x.rosto)||pessoa(x.rosto);
+    return`<div class="vida ${h<=0?'morto':h<.3?'fraca':''} ${x.ent?'ente':''}" style="--vida:${Math.round(Math.max(0,h)*100)}%" title="${h<=0?'Fora da luta':Math.round(h*100)+'% de vida'}">${p?arte(p,'mudo'):'<div class="arte sem"><span class="eclipse"></span></div>'}<div><b>${esc(x.nome)}</b><i></i></div></div>`}).join('');
 }
+const comEscolhas=(e,semente)=>{const d=deB64(sim.s);return b64([...d.slice(0,4),semente??d[4],d[5]||0,e])};
 const pessoaSim=id=>sim.quem.find(p=>p.id===id);
 function lutaPendente(ids){if(tor)for(let r=0;r<rodadas();r++)for(let i=0;i<tor.quem.length/2**(r+1);i++)if(!tor.v[r]?.[i]&&lutaT(r,i).every(x=>x&&ids.includes(x)))return[r,i];return null}
 function chances(){
-  const l=duelo.quem.map(pessoa),d=duelo.formato==='Duplas',c=Simulador.chances(l.map(paraSim),{arena:duelo.arena||'',duplas:d},400);
+  const l=duelo.quem.map(pessoa),d=duelo.formato==='Duplas'&&!duelo.modos.chefe,c=Simulador.chances(l.map(paraSim),{arena:duelo.arena||'',duplas:d,fim:duelo.fim,modos:duelo.modos,elenco:elenco(l)},400);
   const g=d?l.filter((_,i)=>i%2===0).map((p,i)=>[p.nome+' e '+l[i*2+1].nome,c.p[i*2]]):l.map((p,i)=>[p.nome,c.p[i]]);
-  $('chances').innerHTML=`<div class="chances"><h3>Chances nesta arena</h3>${g.sort((a,b)=>b[1]-a[1]).map(([n,x])=>`<div class="media"><span>${esc(n)}</span><i style="width:${Math.max(.5,x*100)}%"></i><b>${x>0&&x<.01?'<1':Math.round(x*100)}%</b></div>`).join('')}<p class="ajuda">Resultado de 400 lutas simuladas com estas fichas, sem contar a história. Quem tem pouca chance ainda pode ganhar.</p></div>`;
+  $('chances').innerHTML=`<div class="chances"><h3>Chances nesta arena</h3>${g.sort((a,b)=>b[1]-a[1]).map(([n,x])=>`<div class="media"><span>${esc(n)}</span><i style="width:${Math.max(.5,x*100)}%"></i><b>${x>0&&x<.01?'<1':Math.round(x*100)}%</b></div>`).join('')}<p class="ajuda">Resultado de 400 lutas simuladas com estas fichas, sem contar a história. Quem tem pouca chance ainda pode ganhar.${duelo.modos.chefe?' Vencer aqui é sobreviver à queda da Entidade.':''}${c.empate>=.005?` Em ${Math.round(c.empate*100)}% das vezes, ninguém venceu.`:''}</p></div>`;
 }
 
 /* Registrar batalha */
@@ -401,7 +412,7 @@ PAG.registrar={menu:'batalhas',titulo:'Registrar batalha',html(id){
   reg.quedas??=[];reg.palpites??=[];
   return`<h1>${reg.id?'Editar batalha':'Registrar batalha'}</h1><p class="guia">O Hall, as vitórias e os mortos se atualizam sozinhos com o que você marcar aqui.</p>
   <div class="dois"><label>Título<input id="g-titulo" maxlength="120" value="${esc(reg.titulo)}" placeholder="Ex.: Santuário das Mil Badaladas"></label><label>Arena<input id="g-arena" maxlength="240" value="${esc(reg.arena)}"></label></div>
-  <label>Formato<select id="g-formato">${opcoes(['Todos contra todos','Duelo','Duplas','Torneio em duplas'].map(x=>[x,x]),reg.formato)}</select></label>
+  <label>Formato<select id="g-formato">${opcoes(['Todos contra todos','Duelo','Duplas','Torneio em duplas','Contra a Entidade'].map(x=>[x,x]),reg.formato)}</select></label>
   <h3>Quem lutou</h3><div class="destinos" id="destinos"></div>
   <label>Adicionar participante<select data-i="participa" id="participa"></select></label>
   <label>Desfecho em uma frase (opcional)<input id="g-desfecho" maxlength="600" value="${esc(reg.desfecho)}" placeholder="Ex.: Venceu por um triz, com o braço quebrado."></label>
@@ -474,7 +485,7 @@ function torneio(){
   const c=$('torneio');if(!c)return;
   if(!tor){c.innerHTML=`<p class="guia">Sorteie uma chave de mata-mata. Cada luta vai para o Duelo, e o vencedor avança.</p><div class="dois"><label>Lutadores<select data-i="torTam">${opcoes([['4','4, com semifinal e final'],['8','8, a partir das quartas'],['16','16, a partir das oitavas']],op.tam)}</select></label><label>Quem pode entrar<select data-i="torGrupo">${opcoes(Object.entries(GRUPO).map(([k,[n,f]])=>[k,`${n} (${[...P.values()].filter(f).length})`]),op.grupo)}</select></label></div><button class="forte" data-a="sorteiaT">Sortear chave</button>`;return}
   const n=rodadas(),NOME=['Final','Semifinal','Quartas de final','Oitavas de final'],camp=tor.v[n-1]?.[0];
-  c.innerHTML=`<p class="guia">Simule cada luta ou toque em um lutador para marcar que ele venceu. Registrar a batalha também avança a chave. O torneio fica neste aparelho.</p>
+  c.innerHTML=`<p class="guia">Simule cada luta, com os modos que estiverem ligados em Duelo, ou toque em um lutador para marcar que ele venceu. Registrar a batalha também avança a chave. O torneio fica neste aparelho.</p>
   ${camp?`<div class="campeao"><a href="#/personagem/${esc(camp)}">${arte(pessoa(camp),'mudo')}</a><div><h2>${esc(pessoa(camp).nome)} venceu o torneio</h2><p>Pela tradição do Eclipse, o campeão pode ganhar uma passiva nova. Marque o prêmio ao registrar a final.</p></div></div>`:''}
   <div class="chave">${Array.from({length:n},(_,r)=>`<section><h2>${NOME[n-1-r]}</h2><div class="lutas-t">${Array.from({length:tor.quem.length/2**(r+1)},(_,i)=>{const p=lutaT(r,i),v=tor.v[r]?.[i];return`<div class="luta-t">${p.map(id=>id?`<button data-a="venceT" data-r="${r}" data-n="${i}" data-id="${esc(id)}" aria-pressed="${v===id}" class="${v&&v!==id?'caiu':''}">${arte(pessoa(id),'mudo')}<span>${esc(pessoa(id).nome)}</span></button>`:'<div class="espera">A definir</div>').join('')}${p.every(Boolean)&&!v?`<button class="liso" data-a="simulaT" data-r="${r}" data-n="${i}">Simular luta</button><button class="liso" data-a="levaT" data-r="${r}" data-n="${i}">Levar para o duelo</button>`:''}</div>`}).join('')}</div></section>`).join('')}</div>
   <p style="margin-top:24px"><button data-a="fimT">Apagar e sortear outra chave</button></p>`;
@@ -550,11 +561,18 @@ const A={
   desafiante(){const l=[...P.values()].filter(p=>p.hall&&!duelo.quem.includes(p.id));if(!l.length)return avisa('Todos os campeões já estão no duelo.');duelo.quem.push(um(l).id);ringue()},
   arena(){duelo.arena=um(LUGAR)+' '+um(CONDICAO);$('arena').value=duelo.arena;pedido()},
   copiarPedido(){const f=falta();f?avisa(f):copia(pedido(),'Pedido copiado. Cole no chat que narra a batalha.')},
-  simular(){const f=falta();if(f)return avisa(f);if(duelo.quem.length>12)return avisa('O simulador aceita até 12 lutadores.');if(!duelo.arena.trim())A.arena();location.hash='#/simulacao/'+codigo(duelo.quem,duelo.arena.trim(),duelo.formato==='Duplas',duelo.fim)},
+  simular(){const f=falta();if(f)return avisa(f);if(duelo.quem.length>12)return avisa('O simulador aceita até 12 lutadores.');if(!duelo.arena.trim())A.arena();location.hash='#/simulacao/'+codigo(duelo.quem,duelo.arena.trim(),duelo.formato==='Duplas',duelo.fim,duelo.modos)},
   verChances(){const f=falta();f?avisa(f):chances()},
   proximoCap(){const n=lidos.get(sim.s);mostraSim(n+1);const e=$('sc'+n);e.focus({preventScroll:true});e.scrollIntoView({behavior:'smooth'})},
   tudoSim(){const n=lidos.get(sim.s);mostraSim(99);$('sc'+n).focus({preventScroll:true})},
-  outraSim(){location.hash='#/simulacao/'+b64([...deB64(sim.s).slice(0,4),sorte(4294967295)])},
+  outraSim(){location.hash='#/simulacao/'+comEscolhas([],sorte(4294967295))},
+  decide(e){
+    const l=sim.r.pend.ops.length,v=e.dataset.v==='?'?sorte(l)-1:+e.dataset.v,s=comEscolhas([...sim.escolhas,v]),n=sim.r.capitulos.length;
+    lidos.set(s,n+1);history.replaceState(history.state,'','#/simulacao/'+s);rota(true);const c=$('sc'+Math.min(n,sim.r.capitulos.length-1));if(c){c.focus({preventScroll:true});c.scrollIntoView({behavior:'smooth'})}},
+  ese(e){
+    const k=+e.dataset.k,x=sim.r.escolhas,s=comEscolhas([...x.slice(0,k).map(y=>y.feita),+e.dataset.v]),n=x[k].cap;
+    lidos.set(s,n+1);location.hash='#/simulacao/'+s;setTimeout(()=>$('sc'+n)?.scrollIntoView(),60)},
+  modoSurpresa(){const l=Object.keys(MODO),q=sorte(3);duelo.modos={};while(Object.keys(duelo.modos).length<q)duelo.modos[um(l)]=true;document.querySelectorAll('[data-i=modo]').forEach(i=>i.checked=!!duelo.modos[i.dataset.v]);$('chances').innerHTML='';avisa('Saiu: '+junta(l.filter(k=>duelo.modos[k]).map(k=>MODO[k][0]))+'.')},
   linkSim(){copia(location.href,'Link da simulação copiado.')},
   copiaSim(){copia(`# ${sim.r.titulo}\n\n${sim.r.texto}`,'História copiada.')},
   ampliaSim(){copia(`Reescreva a batalha abaixo como uma história mais longa das Crônicas do Eclipse, com mais diálogos, detalhes e emoção. Mantenha os acontecimentos, a ordem das quedas, os ferimentos e o vencedor. Não entregue o resultado nos títulos.\n\nFICHAS\n\n${sim.quem.map(p=>textoFicha(p,true)).join('\n\n')}\n\nBATALHA\n\n${sim.r.texto}`,'Copiado. Cole no chat que narra as batalhas.')},
@@ -562,9 +580,9 @@ const A={
   registraSim(){
     const fora=sim.quem.find(p=>!P.has(p.id));if(fora)return avisa(`${fora.nome} ainda não está neste aparelho. Peça o link da ficha antes de registrar.`);
     const r=sim.r,q=sim.quem.map(p=>p.id);
-    reg={participantes:q,vencedores:[...r.vencedores],destinos:{...r.destinos},passivas:{},titulo:r.titulo,arena:sim.arena,formato:sim.duplas?'Duplas':q.length===2?'Duelo':'Todos contra todos',desfecho:r.desfecho,texto:r.texto,quedas:r.quedas.map(x=>[...x]),palpites:duelo.palpites.filter(p=>p.quem.trim()&&q.includes(p.em))};
+    reg={participantes:q,vencedores:[...r.vencedores],destinos:{...r.destinos},passivas:{},titulo:r.titulo,arena:sim.arena,formato:sim.modos.chefe?'Contra a Entidade':sim.duplas?'Duplas':q.length===2?'Duelo':'Todos contra todos',desfecho:r.desfecho,texto:r.texto,quedas:r.quedas.map(x=>[...x]),palpites:duelo.palpites.filter(p=>p.quem.trim()&&q.includes(p.em))};
     location.hash='#/registrar'},
-  simulaT(e){location.hash='#/simulacao/'+codigo(lutaT(+e.dataset.r,+e.dataset.n),um(LUGAR)+' '+um(CONDICAO),false,duelo.fim)},
+  simulaT(e){location.hash='#/simulacao/'+codigo(lutaT(+e.dataset.r,+e.dataset.n),um(LUGAR)+' '+um(CONDICAO),false,duelo.fim,{...duelo.modos,chefe:false})},
   registrarDuelo(){const f=falta();if(f)return avisa(f);reg=null;location.hash='#/registrar'},
   novoPalpite(){duelo.palpites.push({quem:'',em:''});palpites();[...document.querySelectorAll('[data-i=palpiteQuem]')].at(-1).focus()},
   tiraPalpite(e){duelo.palpites.splice(+e.dataset.n,1);palpites()},
@@ -594,7 +612,7 @@ const A={
 const I={
   hallq(e){hall.q=e.value;if(e.value&&hall.quem==='hall')hall.quem='todos';desenhaHall()},hallraca(e){hall.raca=e.value;desenhaHall()},hallordem(e){hall.ordem=e.value;desenhaHall()},
   rnome(e){rol.nome=e.value},
-  entra(e){if(e.value){duelo.quem.push(e.value);ringue()}},formato(e){duelo.formato=e.value;ringue()},arena(e){duelo.arena=e.value;$('chances').innerHTML='';pedido()},extra(e){duelo.extra=e.value;pedido()},comhist(e){duelo.historia=e.checked;pedido()},fimLuta(e){duelo.fim=e.value;pedido()},
+  entra(e){if(e.value){duelo.quem.push(e.value);ringue()}},formato(e){duelo.formato=e.value;ringue()},arena(e){duelo.arena=e.value;$('chances').innerHTML='';pedido()},extra(e){duelo.extra=e.value;pedido()},comhist(e){duelo.historia=e.checked;pedido()},fimLuta(e){duelo.fim=e.value;pedido()},modo(e){if(e.checked)duelo.modos[e.dataset.v]=true;else delete duelo.modos[e.dataset.v];$('chances').innerHTML=''},
   participa(e){if(e.value){reg.participantes.push(e.value);destinos()}},
   venceu(e){const id=e.dataset.id;reg.vencedores=e.checked?[...reg.vencedores,id]:reg.vencedores.filter(x=>x!==id)},
   destino(e){if(e.value)reg.destinos[e.dataset.id]=e.value;else delete reg.destinos[e.dataset.id]},
