@@ -5,6 +5,7 @@ Site da brincadeira: https://wruthing.github.io/cronicas-do-eclipse/
 - **Hall**: todos os personagens, com busca e filtros.
 - **Roleta**: sorteia fichas novas e desenha o retrato de cada uma.
 - **Duelo**: compara lutadores, guarda palpites e monta o pedido da batalha para colar no chat. Também sorteia chaves de torneio.
+- **Simulação**: em Duelo ou no Torneio, o site decide a luta pelas fichas e narra a história em capítulos. O mesmo link sempre conta a mesma luta. Nada muda no Hall até a batalha ser registrada.
 - **Batalhas**: relatos completos, registro de batalhas novas e recordes.
 - **Catálogo, Universo e Regras**: tudo o que vale na arena.
 - **Compartilhar**: leva o que foi criado em um aparelho para o site ou para outra pessoa.
@@ -29,6 +30,7 @@ Para seu amigo também publicar, convide a conta dele em **Settings, Collaborato
 | `dados/novidades.json` | O que foi publicado pela tela Compartilhar |
 | `retratos/` | Imagens dos personagens |
 | `retrato.js` | Desenha o retrato de quem não tem imagem, a partir da raça, do poder e do artefato |
+| `simulador/` | `motor.js` decide a luta, `narrador.js` escreve, e os outros arquivos guardam as cenas de poderes, raças, artefatos, arenas e falas |
 | `index.html` | Textos de Universo e Regras |
 
 Não precisa instalar nada. As fontes Grenze Gotisch, Alegreya e Alegreya Sans usam a licença SIL Open Font License 1.1.

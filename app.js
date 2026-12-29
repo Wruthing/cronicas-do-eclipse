@@ -32,6 +32,7 @@ function limpaP(o){
   if(imgOk(o.retrato))r.retrato=o.retrato;
   if(txt(o.historia,4000))r.historia=txt(o.historia,4000);
   if(BASE_P.has(o.id))return r;
+  if(o.genero==='f'||o.genero==='m')r.genero=o.genero;
   if(!txt(o.nome,64).trim()||!valoresOk(o.valores))return null;
   return{...r,nome:txt(o.nome,64).trim(),valores:[...o.valores],criado:+o.criado||r.mod};
 }
@@ -71,7 +72,7 @@ function monta(){
     if(P.has(o.id)){const p=P.get(o.id);if(o.retrato&&!p.retrato){p.retrato=o.retrato;p.retratoNosso=true}continue}
     const v=o.valores;
     P.set(o.id,{id:o.id,nome:o.nome,poder:cat(0)[v[0]-1][0],raca:cat(1)[v[1]-1][0],passivas:[cat(2)[v[2]-1][0]],artefato:cat(3)[v[3]-1][0],atributos:v.slice(4),
-      valores:v,situacao:'vivo',historia:o.historia||'',retrato:o.retrato,semente:semente(v),estreia:999,novo:true,criado:o.criado,v:0,d:0,e:0,k:0,lutas:[]});
+      valores:v,situacao:'vivo',genero:o.genero,historia:o.historia||'',retrato:o.retrato,semente:semente(v),estreia:999,novo:true,criado:o.criado,v:0,d:0,e:0,k:0,lutas:[]});
   }
   B=BATALHAS.map(b=>({...b}));
   for(const o of n.batalhas.filter(o=>BASE_B.has(o.id)&&o.texto))B.find(b=>b.id===o.id).colado=o.texto;
@@ -173,7 +174,7 @@ const hall={quem:'hall',q:'',raca:'',ordem:'0'};
 PAG['']={titulo:'Hall dos Vencedores',html(){
   const u=B.at(-1),[a,b]=u.participantes.map(pessoa);
   return`<section class="cartaz" aria-label="Última batalha"><a href="#/personagem/${a.id}">${arte(a)}</a><a href="#/personagem/${b.id}">${arte(b)}</a><span class="disco" aria-hidden="true">x</span></section>
-  <div class="manchete"><div><h1>${esc(u.participantes.length>2?u.titulo:a.nome+' contra '+b.nome)}</h1><p>Última batalha: ${esc(u.titulo)}.</p></div><div class="linha"><a class="bt forte" href="#/batalha/${u.id}">Ler a batalha</a><a class="bt" href="#/roleta">Criar personagem</a></div></div>
+  <div class="manchete"><div><h1>${esc(u.participantes.length>2?u.titulo:a.nome+' contra '+b.nome)}</h1><p>Última batalha: ${esc(u.titulo)}.</p></div><div class="linha"><a class="bt forte" href="#/batalha/${u.id}">Ler a batalha</a><a class="bt" href="#/duelo">Simular batalha</a><a class="bt" href="#/roleta">Criar personagem</a></div></div>
   <div id="abas-hall"></div>
   <div class="filtros"><input type="search" data-i="hallq" value="${esc(hall.q)}" placeholder="Buscar nome, raça, poder ou artefato" aria-label="Buscar personagem"><select data-i="hallraca" aria-label="Raça"><option value="">Todas as raças</option>${opcoes([...new Set([...P.values()].map(p=>p.raca))].sort((a,b)=>a.localeCompare(b,'pt')).map(r=>[r,r]),hall.raca)}</select><select data-i="hallordem" aria-label="Ordem">${opcoes([['0','Ordem de estreia'],['nome','Nome, de A a Z'],['v','Mais vitórias'],['k','Quem mais derrubou'],['a0','Maior Força'],['a1','Maior Resistência'],['a2','Maior Velocidade'],['a3','Maior QI']],hall.ordem)}</select></div>
   <div class="selecao"><aside class="previa" id="previa" aria-hidden="true"></aside><div><p class="ajuda" id="conta" aria-live="polite"></p><div class="grade" id="grade"></div></div></div>`},
@@ -210,7 +211,7 @@ PAG.personagem={menu:'',titulo:id=>pessoa(id).nome,html(id){
   ${p.historia?`<details><summary>Trajetória (conta resultados)</summary><p>${esc(p.historia)}</p></details>`:''}
   ${relacoes(p)}
   ${p.lutas.length?`<h2>Batalhas</h2><ul class="lutas">${p.lutas.map(b=>`<li><a href="#/batalha/${b.id}"><span>${b.n}. ${esc(b.titulo)}</span><span class="placar">${!b.vencedores.length?'Empate':b.vencedores.includes(id)?(b.anulada?'Vitória anulada':'Vitória'):'Derrota'}</span></a></li>`).join('')}</ul>`:''}
-  ${p.novo&&editavel?`<details><summary>Editar</summary><label>Nome<input id="ed-nome" maxlength="64" value="${esc(p.nome)}"></label><label>História<textarea id="ed-hist" rows="5" maxlength="4000">${esc(p.historia)}</textarea></label><div class="linha"><button class="forte" data-a="salvarP" data-id="${id}">Salvar</button><button data-a="excluirP" data-id="${id}">Excluir personagem</button></div></details>`:''}
+  ${p.novo&&editavel?`<details><summary>Editar</summary><label>Nome<input id="ed-nome" maxlength="64" value="${esc(p.nome)}"></label><label>Nas histórias, tratar como<select id="ed-gen">${opcoes([['m','Ele'],['f','Ela']],genero(p))}</select></label><label>História<textarea id="ed-hist" rows="5" maxlength="4000">${esc(p.historia)}</textarea></label><div class="linha"><button class="forte" data-a="salvarP" data-id="${id}">Salvar</button><button data-a="excluirP" data-id="${id}">Excluir personagem</button></div></details>`:''}
   </div></article>${vizinhos(id)}`}};
 /* Quem derrubou quem e quem lutou junto, tirado das batalhas */
 function relacoes(p){
@@ -283,16 +284,18 @@ const deValores=o=>({id:'x',nome:o.nome||'Sem nome',raca:cat(1)[o.valores[1]-1][
 /* Duelo */
 const LUGAR=['Um farol abandonado','Uma estação de trem subterrânea','Um circo desmontado','Uma biblioteca infinita','Um navio-prisão','Uma feira noturna deserta','Um observatório no pico de uma montanha','Uma represa rachada','Um cemitério de satélites','Uma catedral de corais','Uma mina de sal','Um cassino flutuante','Um templo de areia','Uma usina de vidro','Um estádio coberto de mata','Uma ponte entre dois vulcões','Um aquário gigante','Uma vila congelada no tempo','Um labirinto de espelhos','Um aeroporto engolido pelo deserto'];
 const CONDICAO=['com neblina que esconde tudo a três metros','onde a gravidade muda a cada poucos minutos','alagando aos poucos','sob chuva de granizo','com o chão cedendo a cada impacto','no escuro quase total','tomado por plantas carnívoras','com ventos que arrastam quem estiver no alto','sob um eclipse que dura a luta inteira','cercado por lava','com máquinas antigas voltando a funcionar','onde todo som ecoa e confunde','coberto de gelo fino','com o teto desabando em partes'];
-const duelo={quem:[],formato:'Todos contra todos',arena:'',extra:'',historia:true,palpites:[]};
+const duelo={quem:[],formato:'Todos contra todos',arena:'',extra:'',historia:true,palpites:[],fim:'morte'};
 const abasLink=(l,v)=>`<div class="abas" style="margin:18px 0 24px">${l.map(([k,t])=>`<a href="#/${k}" ${k===v?'aria-current="page"':''}>${t}</a>`).join('')}</div>`;
 const ABAS_DUELO=[['duelo','Montar duelo'],['torneio','Torneio']],ABAS_BATALHA=[['batalhas','Relatos'],['recordes','Recordes']];
-PAG.duelo={titulo:'Duelo',html(){return`<h1>Duelo</h1>${abasLink(ABAS_DUELO,'duelo')}<p class="guia">Escolha os lutadores, sorteie a arena e copie o pedido pronto para o chat que narra a batalha.</p>
+PAG.duelo={titulo:'Duelo',html(){return`<h1>Duelo</h1>${abasLink(ABAS_DUELO,'duelo')}<p class="guia">Escolha os lutadores e a arena. O site decide a luta pelas fichas e conta a história, capítulo por capítulo.</p>
   <div class="linha"><select data-i="entra" aria-label="Adicionar lutador" style="width:min(360px,100%)">${escolha()}</select><button data-a="desafiante">Sortear um campeão</button></div><div id="ringue"></div>
-  <div class="dois"><label>Formato<select data-i="formato">${opcoes(['Todos contra todos','Duplas'].map(x=>[x,x]),duelo.formato)}</select></label><label>Arena<span class="linha" style="flex-wrap:nowrap;margin-top:5px"><input id="arena" data-i="arena" maxlength="240" value="${esc(duelo.arena)}" placeholder="Escreva ou sorteie"><button data-a="arena">Sortear</button></span></label></div>
+  <div class="tres"><label>Formato<select data-i="formato">${opcoes(['Todos contra todos','Duplas'].map(x=>[x,x]),duelo.formato)}</select></label><label>A luta vai até<select data-i="fimLuta">${opcoes([['morte','A morte'],['rendicao','A rendição']],duelo.fim)}</select></label><label>Arena<span class="linha" style="flex-wrap:nowrap;margin-top:5px"><input id="arena" data-i="arena" maxlength="240" value="${esc(duelo.arena)}" placeholder="Escreva ou sorteie"><button data-a="arena">Sortear</button></span></label></div>
+  <div class="linha"><button class="forte" data-a="simular">Simular batalha</button><button data-a="verChances">Ver chances</button></div><div id="chances" aria-live="polite"></div>
+  <fieldset class="palpites" style="margin-top:24px"><legend>Palpites</legend><p class="ajuda">Cada um aposta antes da luta. Os acertos entram em Recordes quando a batalha for registrada.</p><div id="palpites"></div></fieldset>
+  <h2>Narrar no chat</h2><p class="guia">Para uma luta com regras próprias, copie o pedido e cole no chat que narra as batalhas de vocês.</p>
   <label>Contexto ou regras especiais<textarea data-i="extra" rows="3" maxlength="3000" placeholder="Ex.: Tyranus ainda está sem o olho direito. Quem vencer ganha uma passiva nova.">${esc(duelo.extra)}</textarea></label>
   <label class="marca-ok"><input type="checkbox" data-i="comhist" ${duelo.historia?'checked':''}>Incluir a trajetória de cada lutador no pedido</label>
-  <fieldset class="palpites"><legend>Palpites</legend><p class="ajuda">Cada um aposta antes da luta. Os acertos entram em Recordes quando a batalha for registrada.</p><div id="palpites"></div></fieldset>
-  <div class="linha"><button class="forte" data-a="copiarPedido">Copiar pedido da batalha</button><button data-a="registrarDuelo">Registrar resultado</button></div>
+  <div class="linha"><button data-a="copiarPedido">Copiar pedido da batalha</button><button data-a="registrarDuelo">Registrar resultado</button></div>
   <details class="pedido" style="margin-top:16px"><summary>Ver o pedido</summary><textarea id="pedido" rows="16" readonly aria-label="Pedido da batalha"></textarea></details>`},
   depois(){ringue()}};
 function escolha(){
@@ -303,7 +306,7 @@ function ringue(){
   duelo.quem=duelo.quem.filter(id=>P.has(id));
   const l=duelo.quem.map(pessoa),tot=p=>p.atributos.map((a,i)=>a+bonus(p)[i]),max=[0,1,2,3].map(i=>Math.max(...l.map(p=>tot(p)[i])));
   $('ringue').innerHTML=l.length?`<div class="ringue">${l.map((p,k)=>`<div class="canto">${arte(p,'mudo')}<button class="tirar" data-a="tirar" data-id="${p.id}" aria-label="Tirar ${esc(p.nome)}">Tirar</button><div class="corpo">${duelo.formato==='Duplas'?`<div class="dupla">Dupla ${Math.floor(k/2)+1}</div>`:''}<h3><a href="#/personagem/${p.id}" style="color:inherit">${esc(p.nome)}</a></h3><div>${esc(p.poder)}</div>${atributos(p,l.length>1?max.map((m,i)=>tot(p)[i]===m):[])}</div></div>`).join('')}</div>${l.length>1?'<p class="ajuda">Em dourado, o maior valor de cada atributo já com o bônus do artefato. A soma não prevê o vencedor.</p>':''}${encontros(duelo.quem)}`:'<div class="vazio" style="margin:18px 0">Adicione pelo menos dois lutadores.</div>';
-  document.querySelector('[data-i=entra]').innerHTML=escolha();palpites();pedido();
+  document.querySelector('[data-i=entra]').innerHTML=escolha();$('chances').innerHTML='';palpites();pedido();
 }
 function encontros(q){
   const l=B.filter(b=>q.filter(x=>b.participantes.includes(x)).length>1);
@@ -333,10 +336,62 @@ REGRAS
 - Conte como uma história cinematográfica, com capítulos, diálogos, reviravoltas, desgaste e lesões. Use o ambiente e os poderes ao máximo.
 - Use os atributos com justiça. Força é impacto, Resistência é tolerância a dano, Velocidade é deslocamento e reação, QI é planejamento e criatividade. Some o bônus do artefato quando houver.
 - Respeite os limites descritos em cada poder. Não invente poderes para salvar alguém e não favoreça ninguém.
-- A luta vai até a morte, salvo se o contexto disser outra coisa. Alianças e traições podem acontecer se fizerem sentido.
+- A luta vai até a ${duelo.fim==='morte'?'morte':'rendição, sem mortes'}, salvo se o contexto disser outra coisa. Alianças e traições podem acontecer se fizerem sentido.
 - Não entregue o resultado nos títulos dos capítulos. Revele o vencedor só no fim e explique tecnicamente por que venceu.
 - Termine dizendo quem venceu, quem morreu, quem sobreviveu e em que estado.`;
   if($('pedido'))$('pedido').value=t;return t;
+}
+
+/* Simulação: a luta inteira cabe no endereço, então o mesmo link conta a mesma história */
+const genero=p=>p.genero||(/Harpia|Sereia/.test(p.raca)?'f':'m');
+const b64=o=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const deB64=s=>JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));
+const codigo=(quem,arena,duplas,fim)=>b64([quem.map(id=>{const p=P.get(id);return p.novo?[id,p.nome,genero(p),...p.valores]:id}),arena,duplas?1:0,fim==='rendicao'?1:0,sorte(4294967295)]);
+function lerSim(s){
+  try{
+    const[l,arena,d,r,n]=deB64(s);if(!Array.isArray(l)||l.length<2||l.length>16||!Number.isInteger(n))return null;
+    const quem=l.map(e=>{if(typeof e==='string')return P.get(e);const[id,nome,g,...v]=e;if(!idOk(id)||!valoresOk(v)||!txt(nome,64).trim())return null;return P.get(id)||{...deValores({nome:txt(nome,64).trim(),valores:v}),id,genero:g==='f'?'f':'m',semente:semente(v),valores:v,novo:true,visita:true,situacao:'vivo',lutas:[],v:0}});
+    if(quem.some(p=>!p)||new Set(quem.map(p=>p.id)).size<quem.length||d&&(quem.length<4||quem.length%2))return null;
+    return{quem,arena:txt(arena,240),duplas:!!d,fim:r?'rendicao':'morte',semente:n};
+  }catch{return null}
+}
+const paraSim=p=>{const u=p.lutas.at(-1);return{id:p.id,nome:p.nome,raca:p.raca,poder:p.poder,passivas:p.passivas,artefato:p.artefato,atributos:p.atributos,bonus:bonus(p),g:genero(p),situacao:p.situacao,hall:p.hall,novo:p.novo,ultima:u&&{titulo:u.titulo,venceu:u.vencedores.includes(p.id),empate:!u.vencedores.length}}};
+const passado=()=>B.flatMap(b=>[...(b.duplas||[]).map(d=>({a:d[0],b:d[1],tipo:'dupla',titulo:b.titulo})),...(b.quedas||[]).map(([v,a])=>({a,b:v,tipo:'queda',titulo:b.titulo}))]);
+let sim=null;const lidos=new Map();
+PAG.simulacao={menu:'duelo',titulo:'Simulação',html(s){
+  const o=lerSim(s);if(!o)return nada('Esta simulação não abre neste aparelho.','O link pode estar incompleto, ou falta aqui um dos lutadores.');
+  if(sim?.s!==s)sim={s,...o,r:Simulador.conta(o.quem.map(paraSim),{arena:o.arena,duplas:o.duplas,fim:o.fim,passado:passado()},o.semente)};
+  return`<div class="leitura sim"><div><h1>${esc(sim.r.titulo)}</h1><p class="guia">Simulação. ${o.duplas?'Duplas':o.quem.length===2?'Duelo':'Todos contra todos'}, até a ${o.fim==='morte'?'morte':'rendição'}. Nada muda no Hall até a batalha ser registrada.</p>
+  <div class="relato" id="relato"></div><div id="segue"></div></div><aside class="vidas" id="vidas" aria-label="Vida dos lutadores">${o.quem.map((p,i)=>`<div class="vida" data-n="${i}">${arte(p,'mudo')}<div><b>${esc(p.nome)}</b><i></i></div></div>`).join('')}</aside></div>`},
+  depois(){
+    if(!$('vidas'))return;
+    try{main.style.setProperty('--letra',localStorage.getItem('eclipse.letra')||1)}catch{}
+    mostraSim(lidos.get(sim.s)||2);
+  }};
+function mostraSim(n){
+  const c=sim.r.capitulos,ultimo=c.length-1;if(n>=ultimo)n=c.length;                // o epílogo e o resultado aparecem juntos
+  lidos.set(sim.s,n);
+  $('relato').innerHTML=c.slice(0,n).map((x,i)=>`<section id="sc${i}" tabindex="-1">${x.titulo?`<h2>${esc(x.titulo)}</h2>`:''}${marca(x.texto)}</section>`).join('');
+  vidaSim();
+  if(n<c.length){$('segue').innerHTML='<div class="linha" style="margin-top:26px"><button class="forte" data-a="proximoCap">Próximo capítulo</button><button data-a="tudoSim">Mostrar até o fim</button></div>';return}
+  const t=sim.quem.length===2&&lutaPendente(sim.quem.map(p=>p.id));
+  $('segue').innerHTML=`<div class="depois"><h2>E agora?</h2><div class="linha"><button class="forte" data-a="registraSim">Registrar esta batalha</button>${t&&sim.r.vencedores.length===1?`<button data-a="avancaSim">Avançar ${esc(pessoaSim(sim.r.vencedores[0]).nome)} no torneio</button>`:''}<button data-a="outraSim">Simular outra vez</button><button data-a="linkSim">Enviar link</button></div>
+  <p class="ajuda">${sim.fim==='morte'?'Registrar torna oficial: quem morreu aqui passa a constar como morto.':'Registrar leva a batalha para a lista e atualiza vitórias e derrotas.'} O link conta esta mesma história para quem abrir.</p>
+  <div class="linha"><button class="liso" data-a="copiaSim">Copiar história</button><button class="liso" data-a="ampliaSim">Copiar para o chat ampliar</button></div></div>`;
+}
+/* A vida só muda quando a leitura chega ao fim do capítulo, para não entregar quem caiu */
+function vidaSim(){
+  if(!$('vidas')||!sim)return;
+  const c=sim.r.capitulos;let k=0;c.forEach((x,i)=>{const e=$('sc'+i);if(e&&e.getBoundingClientRect().bottom<innerHeight*.92)k=i});const v=c[k].vida;
+  document.querySelectorAll('.vida').forEach((e,i)=>{e.style.setProperty('--vida',Math.round(v[i]*100)+'%');e.classList.toggle('morto',v[i]<=0);e.classList.toggle('fraca',v[i]>0&&v[i]<.3);e.title=v[i]<=0?'Fora da luta':Math.round(v[i]*100)+'% de vida'});
+}
+addEventListener('scroll',vidaSim,{passive:true});
+const pessoaSim=id=>sim.quem.find(p=>p.id===id);
+function lutaPendente(ids){if(tor)for(let r=0;r<rodadas();r++)for(let i=0;i<tor.quem.length/2**(r+1);i++)if(!tor.v[r]?.[i]&&lutaT(r,i).every(x=>x&&ids.includes(x)))return[r,i];return null}
+function chances(){
+  const l=duelo.quem.map(pessoa),d=duelo.formato==='Duplas',c=Simulador.chances(l.map(paraSim),{arena:duelo.arena||'',duplas:d},400);
+  const g=d?l.filter((_,i)=>i%2===0).map((p,i)=>[p.nome+' e '+l[i*2+1].nome,c.p[i*2]]):l.map((p,i)=>[p.nome,c.p[i]]);
+  $('chances').innerHTML=`<div class="chances"><h3>Chances nesta arena</h3>${g.sort((a,b)=>b[1]-a[1]).map(([n,x])=>`<div class="media"><span>${esc(n)}</span><i style="width:${Math.max(.5,x*100)}%"></i><b>${x>0&&x<.01?'<1':Math.round(x*100)}%</b></div>`).join('')}<p class="ajuda">Resultado de 400 lutas simuladas com estas fichas, sem contar a história. Quem tem pouca chance ainda pode ganhar.</p></div>`;
 }
 
 /* Registrar batalha */
@@ -388,7 +443,7 @@ PAG.batalha={menu:'batalhas',titulo:id=>batalha(id)?.titulo||'Batalha',html(id){
   depois(){
     if(!$('indice'))return;
     try{main.style.setProperty('--letra',localStorage.getItem('eclipse.letra')||1)}catch{}
-    const c=[...document.querySelectorAll('#relato h1,#relato h2,#relato h3')].filter(h=>!/resultado|vencedor|an[áa]lise/i.test(h.textContent));
+    const c=[...document.querySelectorAll('#relato h1,#relato h2,#relato h3')].filter(h=>!/resultado|vencedor|an[áa]lise|por que terminou/i.test(h.textContent));
     c.forEach((h,i)=>h.id='cap'+i);$('indice').innerHTML=c.map((h,i)=>`<button data-a="cap" data-v="${i}">${esc(h.textContent)}</button>`).join('');
   }};
 
@@ -421,9 +476,9 @@ function torneio(){
   const c=$('torneio');if(!c)return;
   if(!tor){c.innerHTML=`<p class="guia">Sorteie uma chave de mata-mata. Cada luta vai para o Duelo, e o vencedor avança.</p><div class="dois"><label>Lutadores<select data-i="torTam">${opcoes([['4','4, com semifinal e final'],['8','8, a partir das quartas'],['16','16, a partir das oitavas']],op.tam)}</select></label><label>Quem pode entrar<select data-i="torGrupo">${opcoes(Object.entries(GRUPO).map(([k,[n,f]])=>[k,`${n} (${[...P.values()].filter(f).length})`]),op.grupo)}</select></label></div><button class="forte" data-a="sorteiaT">Sortear chave</button>`;return}
   const n=rodadas(),NOME=['Final','Semifinal','Quartas de final','Oitavas de final'],camp=tor.v[n-1]?.[0];
-  c.innerHTML=`<p class="guia">Toque em um lutador para marcar que ele venceu. Registrar a batalha também avança a chave. O torneio fica neste aparelho.</p>
+  c.innerHTML=`<p class="guia">Simule cada luta ou toque em um lutador para marcar que ele venceu. Registrar a batalha também avança a chave. O torneio fica neste aparelho.</p>
   ${camp?`<div class="campeao"><a href="#/personagem/${esc(camp)}">${arte(pessoa(camp),'mudo')}</a><div><h2>${esc(pessoa(camp).nome)} venceu o torneio</h2><p>Pela tradição do Eclipse, o campeão pode ganhar uma passiva nova. Marque o prêmio ao registrar a final.</p></div></div>`:''}
-  <div class="chave">${Array.from({length:n},(_,r)=>`<section><h2>${NOME[n-1-r]}</h2><div class="lutas-t">${Array.from({length:tor.quem.length/2**(r+1)},(_,i)=>{const p=lutaT(r,i),v=tor.v[r]?.[i];return`<div class="luta-t">${p.map(id=>id?`<button data-a="venceT" data-r="${r}" data-n="${i}" data-id="${esc(id)}" aria-pressed="${v===id}" class="${v&&v!==id?'caiu':''}">${arte(pessoa(id),'mudo')}<span>${esc(pessoa(id).nome)}</span></button>`:'<div class="espera">A definir</div>').join('')}${p.every(Boolean)&&!v?`<button class="liso" data-a="levaT" data-r="${r}" data-n="${i}">Levar para o duelo</button>`:''}</div>`}).join('')}</div></section>`).join('')}</div>
+  <div class="chave">${Array.from({length:n},(_,r)=>`<section><h2>${NOME[n-1-r]}</h2><div class="lutas-t">${Array.from({length:tor.quem.length/2**(r+1)},(_,i)=>{const p=lutaT(r,i),v=tor.v[r]?.[i];return`<div class="luta-t">${p.map(id=>id?`<button data-a="venceT" data-r="${r}" data-n="${i}" data-id="${esc(id)}" aria-pressed="${v===id}" class="${v&&v!==id?'caiu':''}">${arte(pessoa(id),'mudo')}<span>${esc(pessoa(id).nome)}</span></button>`:'<div class="espera">A definir</div>').join('')}${p.every(Boolean)&&!v?`<button class="liso" data-a="simulaT" data-r="${r}" data-n="${i}">Simular luta</button><button class="liso" data-a="levaT" data-r="${r}" data-n="${i}">Levar para o duelo</button>`:''}</div>`}).join('')}</div></section>`).join('')}</div>
   <p style="margin-top:24px"><button data-a="fimT">Apagar e sortear outra chave</button></p>`;
 }
 function venceT(r,i,id){
@@ -483,7 +538,7 @@ const A={
   async linkar(e){const p=pessoa(e.dataset.id),url=linkFicha(p);if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({title:p.nome,url});return}catch(x){if(x.name==='AbortError')return}}copia(url,'Link copiado.')},
   retrato(e){arquivo('image/*',async f=>{try{const id=e.dataset.id,at=local.personagens.find(x=>x.id===id)||publicado.personagens.find(x=>x.id===id)||{id};if(grava('personagens',{...at,retrato:await lerImagem(f)})){rota(true);avisa('Retrato salvo neste aparelho.')}}catch{avisa('Não consegui abrir essa imagem. Tente JPG ou PNG.')}})},
   pedirRetrato(e){const p=pessoa(e.dataset.id);copia(`Retrato quadrado em estilo de anime, com traço de tinta forte e cores vivas, busto de frente, fundo escuro com detalhes que lembrem o poder. Personagem: ${p.nome}, ${p.raca} (${efeito(1,p.raca)}) Poder: ${p.poder}. Artefato: ${p.artefato}. Expressão marcante, sem texto na imagem.`,'Pedido copiado. Cole em um gerador de imagens.')},
-  salvarP(e){const n=$('ed-nome').value.trim();if(!n)return avisa('Dê um nome ao personagem.');const o=une(publicado,local).personagens.find(x=>x.id===e.dataset.id);if(grava('personagens',{...o,nome:n,historia:$('ed-hist').value.trim()})){rota(true);avisa('Personagem salvo.')}},
+  salvarP(e){const n=$('ed-nome').value.trim();if(!n)return avisa('Dê um nome ao personagem.');const o=une(publicado,local).personagens.find(x=>x.id===e.dataset.id);if(grava('personagens',{...o,nome:n,genero:$('ed-gen').value,historia:$('ed-hist').value.trim()})){rota(true);avisa('Personagem salvo.')}},
   excluirP(e){const o=une(publicado,local).personagens.find(x=>x.id===e.dataset.id),n=pessoa(o.id).nome;grava('personagens',{id:o.id,removido:true});location.hash='#/';avisa(n+' excluído.','Desfazer',()=>{grava('personagens',o);location.hash='#/personagem/'+o.id;rota()})},
   receber(e){const o=lerLink(e.dataset.d),j=nossos().find(p=>p.nome===o.nome&&p.valores.join()===o.valores.join());if(j){location.hash='#/personagem/'+j.id;return avisa('Você já tinha este personagem.')}const id=novoId('p');if(grava('personagens',{id,...o,criado:Date.now()})){location.hash='#/personagem/'+id;avisa('Personagem guardado.')}},
   girarTudo(){gira([0,1,2,3,4,5,6,7])},girarUma(){gira([rol.casa])},pularGiro(){rol.apressa?.()},
@@ -497,6 +552,21 @@ const A={
   desafiante(){const l=[...P.values()].filter(p=>p.hall&&!duelo.quem.includes(p.id));if(!l.length)return avisa('Todos os campeões já estão no duelo.');duelo.quem.push(um(l).id);ringue()},
   arena(){duelo.arena=um(LUGAR)+' '+um(CONDICAO);$('arena').value=duelo.arena;pedido()},
   copiarPedido(){const f=falta();f?avisa(f):copia(pedido(),'Pedido copiado. Cole no chat que narra a batalha.')},
+  simular(){const f=falta();if(f)return avisa(f);if(duelo.quem.length>12)return avisa('O simulador aceita até 12 lutadores.');if(!duelo.arena.trim())A.arena();location.hash='#/simulacao/'+codigo(duelo.quem,duelo.arena.trim(),duelo.formato==='Duplas',duelo.fim)},
+  verChances(){const f=falta();f?avisa(f):chances()},
+  proximoCap(){const n=lidos.get(sim.s);mostraSim(n+1);const e=$('sc'+n);e.focus({preventScroll:true});e.scrollIntoView({behavior:'smooth'})},
+  tudoSim(){const n=lidos.get(sim.s);mostraSim(99);$('sc'+n).focus({preventScroll:true})},
+  outraSim(){location.hash='#/simulacao/'+b64([...deB64(sim.s).slice(0,4),sorte(4294967295)])},
+  linkSim(){copia(location.href,'Link da simulação copiado.')},
+  copiaSim(){copia(`# ${sim.r.titulo}\n\n${sim.r.texto}`,'História copiada.')},
+  ampliaSim(){copia(`Reescreva a batalha abaixo como uma história mais longa das Crônicas do Eclipse, com mais diálogos, detalhes e emoção. Mantenha os acontecimentos, a ordem das quedas, os ferimentos e o vencedor. Não entregue o resultado nos títulos.\n\nFICHAS\n\n${sim.quem.map(p=>textoFicha(p,true)).join('\n\n')}\n\nBATALHA\n\n${sim.r.texto}`,'Copiado. Cole no chat que narra as batalhas.')},
+  avancaSim(){const l=lutaPendente(sim.quem.map(p=>p.id));if(l){venceT(...l,sim.r.vencedores[0]);location.hash='#/torneio'}},
+  registraSim(){
+    const fora=sim.quem.find(p=>!P.has(p.id));if(fora)return avisa(`${fora.nome} ainda não está neste aparelho. Peça o link da ficha antes de registrar.`);
+    const r=sim.r,q=sim.quem.map(p=>p.id);
+    reg={participantes:q,vencedores:[...r.vencedores],destinos:{...r.destinos},passivas:{},titulo:r.titulo,arena:sim.arena,formato:sim.duplas?'Duplas':q.length===2?'Duelo':'Todos contra todos',desfecho:r.desfecho,texto:r.texto,quedas:r.quedas.map(x=>[...x]),palpites:duelo.palpites.filter(p=>p.quem.trim()&&q.includes(p.em))};
+    location.hash='#/registrar'},
+  simulaT(e){location.hash='#/simulacao/'+codigo(lutaT(+e.dataset.r,+e.dataset.n),um(LUGAR)+' '+um(CONDICAO),false,duelo.fim)},
   registrarDuelo(){const f=falta();if(f)return avisa(f);reg=null;location.hash='#/registrar'},
   novoPalpite(){duelo.palpites.push({quem:'',em:''});palpites();[...document.querySelectorAll('[data-i=palpiteQuem]')].at(-1).focus()},
   tiraPalpite(e){duelo.palpites.splice(+e.dataset.n,1);palpites()},
@@ -526,7 +596,7 @@ const A={
 const I={
   hallq(e){hall.q=e.value;if(e.value&&hall.quem==='hall')hall.quem='todos';desenhaHall()},hallraca(e){hall.raca=e.value;desenhaHall()},hallordem(e){hall.ordem=e.value;desenhaHall()},
   rnome(e){rol.nome=e.value},
-  entra(e){if(e.value){duelo.quem.push(e.value);ringue()}},formato(e){duelo.formato=e.value;ringue()},arena(e){duelo.arena=e.value;pedido()},extra(e){duelo.extra=e.value;pedido()},comhist(e){duelo.historia=e.checked;pedido()},
+  entra(e){if(e.value){duelo.quem.push(e.value);ringue()}},formato(e){duelo.formato=e.value;ringue()},arena(e){duelo.arena=e.value;$('chances').innerHTML='';pedido()},extra(e){duelo.extra=e.value;pedido()},comhist(e){duelo.historia=e.checked;pedido()},fimLuta(e){duelo.fim=e.value;pedido()},
   participa(e){if(e.value){reg.participantes.push(e.value);destinos()}},
   venceu(e){const id=e.dataset.id;reg.vencedores=e.checked?[...reg.vencedores,id]:reg.vencedores.filter(x=>x!==id)},
   destino(e){if(e.value)reg.destinos[e.dataset.id]=e.value;else delete reg.destinos[e.dataset.id]},
