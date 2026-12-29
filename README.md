@@ -35,4 +35,4 @@ Não precisa instalar nada. As fontes Grenze Gotisch, Alegreya e Alegreya Sans u
 
 ## Trocar um retrato desenhado por uma imagem
 
-Envie a imagem quadrada para `retratos/` e, em `dados/personagens.js`, acrescente `"retrato": "retratos/nome-do-arquivo.webp"` na linha do personagem. Os retratos de Gordex e MolestaMan foram gerados com o modelo aberto Z-Image-Turbo.
+Envie a imagem quadrada para `retratos/` e, em `dados/personagens.js`, acrescente `"retrato": "retratos/nome-do-arquivo.webp"` na linha do personagem. Os retratos que não vieram da wiki original foram gerados com o modelo aberto Z-Image-Turbo.

@@ -56,7 +56,7 @@ const Retrato=(()=>{
     const b=R[p.raca]||R.Humano,v={...b,...(p.visual||{})},um=l=>Array.isArray(l)?l[sorte(l.length)]:l;
     const pele=um(v.pele),cab=um(v.cab||'#222222'),[f1,f2,mot]=fundoDe(p.poder||''),olho=v.olho||f2,roupa=v.roupa||escuro(mix(f2,f1,.5),.25);
     const ink='stroke="'+TINTA+'" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"';
-    const S=(d,c,o='')=>`<path d="${d}" fill="${c}" ${ink} ${o}/><path d="${d}" fill="${TINTA}" opacity=".3" clip-path="url(#${u}m)" ${o}/>`;
+    const S=(d,c,o='')=>`<path d="${d}" fill="${c}" ${ink} ${o}/><path d="${d}" fill="${TINTA}" opacity=".62" clip-path="url(#${u}m)" ${o}/>`;
     const L=(d,w=5,c=TINTA)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
     const P=(d,c,o='')=>`<path d="${d}" fill="${c}" ${o}/>`;
     const par=s=>s+`<g transform="translate(400 0) scale(-1 1)">${s}</g>`;
@@ -66,7 +66,7 @@ const Retrato=(()=>{
     let g='';for(let i=0;i<18;i++){const a=i*20+sorte(9),q=x=>`${200+420*Math.cos(x*Math.PI/180)} ${180+420*Math.sin(x*Math.PI/180)}`;g+=P(`M200 180L${q(a)}L${q(a+6+sorte(6))}Z`,f2,`opacity="${.07+.05*sorte(3)}"`)}
     g+=`<circle cx="200" cy="176" r="150" fill="url(#${u}g)"/>`;
     const linha=LINHA.includes(mot);
-    for(const[x,y]of[[48,60],[342,46],[30,190],[368,176],[110,26],[286,22],[44,304],[362,300]]){const e=(.75+sorte(7)/10).toFixed(2);g+=`<path transform="translate(${x+sorte(18)-9} ${y+sorte(18)-9}) rotate(${sorte(50)-25}) scale(${e})" d="${MOTIVO[mot]}" fill="${linha?'none':f2}" stroke="${linha?f2:TINTA}" stroke-width="${linha?5:3.5}" stroke-linecap="round" stroke-linejoin="round" fill-rule="evenodd" opacity=".92"/>`}
+    for(const[x,y]of[[48,60],[342,46],[30,190],[368,176],[110,26],[286,22],[44,304],[362,300]]){const e=(.75+sorte(7)/10).toFixed(2);g+=`<path transform="translate(${x+sorte(18)-9} ${y+sorte(18)-9}) rotate(${sorte(50)-25}) scale(${e})" d="${MOTIVO[mot]}" fill="${linha?'none':f2}" stroke="${linha?f2:TINTA}" stroke-width="${linha?5:3.5}" stroke-linecap="round" stroke-linejoin="round" fill-rule="evenodd" opacity=".3"/>`}
 
     /* atrás da cabeça */
     let t='';
@@ -159,7 +159,7 @@ const Retrato=(()=>{
 
     /* artefato */
     const A=artefato(p.artefato||'',{S,L,P,C,par,f2,ink,pele,olho,u});
-    return`<rect width="400" height="400" fill="${f1}"/>${g}${A.atras||''}${t}${c}${k}${A.frente||''}`.replace(/^/,`<defs><clipPath id="${u}m"><path d="M214 0L234 130 212 226 236 320 222 400H400V0Z"/></clipPath><radialGradient id="${u}g"><stop offset="0" stop-color="${f2}" stop-opacity=".6"/><stop offset="1" stop-color="${f2}" stop-opacity="0"/></radialGradient></defs>`);
+    return`<rect width="400" height="400" fill="${escuro(f1,.55)}"/>${g}<g style="filter:saturate(.72) contrast(1.08)">${A.atras||''}${t}${c}${k}${A.frente||''}</g><rect width="400" height="400" fill="url(#${u}v)"/><rect width="400" height="400" fill="url(#${u}b)"/>`.replace(/^/,`<defs><clipPath id="${u}m"><path d="M214 0L234 130 212 226 236 320 222 400H400V0Z"/></clipPath><radialGradient id="${u}g"><stop offset="0" stop-color="${f2}" stop-opacity=".6"/><stop offset="1" stop-color="${f2}" stop-opacity="0"/></radialGradient><radialGradient id="${u}v" cx=".42" cy=".42" r=".72"><stop offset=".35" stop-color="#0b0718" stop-opacity="0"/><stop offset="1" stop-color="#0b0718" stop-opacity=".88"/></radialGradient><linearGradient id="${u}b" x1="0" y1="0" x2="0" y2="1"><stop offset=".62" stop-color="#0b0718" stop-opacity="0"/><stop offset="1" stop-color="#0b0718" stop-opacity=".85"/></linearGradient></defs>`);
   }
 
   /* Desenhos dos artefatos. Os de segurar ficam à esquerda; os de vestir, no corpo. */
