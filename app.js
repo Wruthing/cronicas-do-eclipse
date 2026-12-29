@@ -382,7 +382,7 @@ function mostraSim(n){
 /* A vida só muda quando a leitura chega ao fim do capítulo, para não entregar quem caiu */
 function vidaSim(){
   if(!$('vidas')||!sim)return;
-  const c=sim.r.capitulos;let k=0;c.forEach((x,i)=>{const e=$('sc'+i);if(e&&e.getBoundingClientRect().bottom<innerHeight*.92)k=i});const v=c[k].vida;
+  const c=sim.r.capitulos;let k=0;c.forEach((x,i)=>{const e=$('sc'+i);if(e&&e.getBoundingClientRect().bottom<=innerHeight-20)k=i});const v=c[k].vida;
   document.querySelectorAll('.vida').forEach((e,i)=>{e.style.setProperty('--vida',Math.round(v[i]*100)+'%');e.classList.toggle('morto',v[i]<=0);e.classList.toggle('fraca',v[i]>0&&v[i]<.3);e.title=v[i]<=0?'Fora da luta':Math.round(v[i]*100)+'% de vida'});
 }
 addEventListener('scroll',vidaSim,{passive:true});
