@@ -3,9 +3,9 @@
 Site da brincadeira: https://wruthing.github.io/cronicas-do-eclipse/
 
 - **Hall**: todos os personagens, com busca e filtros.
-- **Roleta**: sorteia fichas novas.
-- **Duelo**: compara lutadores e monta o pedido da batalha para colar no chat.
-- **Batalhas**: relatos completos e registro de batalhas novas.
+- **Roleta**: sorteia fichas novas e desenha o retrato de cada uma.
+- **Duelo**: compara lutadores, guarda palpites e monta o pedido da batalha para colar no chat. Também sorteia chaves de torneio.
+- **Batalhas**: relatos completos, registro de batalhas novas e recordes.
 - **Catálogo, Universo e Regras**: tudo o que vale na arena.
 - **Compartilhar**: leva o que foi criado em um aparelho para o site ou para outra pessoa.
 
@@ -28,6 +28,11 @@ Para seu amigo também publicar, convide a conta dele em **Settings, Collaborato
 | `dados/arquivo.js` | Documentos de épocas anteriores |
 | `dados/novidades.json` | O que foi publicado pela tela Compartilhar |
 | `retratos/` | Imagens dos personagens |
+| `retrato.js` | Desenha o retrato de quem não tem imagem, a partir da raça, do poder e do artefato |
 | `index.html` | Textos de Universo e Regras |
 
 Não precisa instalar nada. As fontes Grenze Gotisch, Alegreya e Alegreya Sans usam a licença SIL Open Font License 1.1.
+
+## Trocar um retrato desenhado por uma imagem
+
+Envie a imagem quadrada para `retratos/` e, em `dados/personagens.js`, acrescente `"retrato": "retratos/nome-do-arquivo.webp"` na linha do personagem. Os retratos de Gordex e MolestaMan foram gerados com o modelo aberto Z-Image-Turbo.
