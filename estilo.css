@@ -1,0 +1,157 @@
+@font-face{font-family:"Grenze Gotisch";src:url(fontes/grenze-gotisch.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:Alegreya;src:url(fontes/alegreya.woff2) format("woff2");font-weight:400 900;font-display:swap}
+@font-face{font-family:Alegreya;src:url(fontes/alegreya-italic.woff2) format("woff2");font-weight:400 900;font-style:italic;font-display:swap}
+@font-face{font-family:"Alegreya Sans";src:url(fontes/alegreya-sans-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Alegreya Sans";src:url(fontes/alegreya-sans-500.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Alegreya Sans";src:url(fontes/alegreya-sans-700.woff2) format("woff2");font-weight:700;font-display:swap}
+:root{--noite:#151231;--penumbra:#1f1b42;--veu:#2c2759;--linha:#48418a;--osso:#f4efe2;--cinza:#c3bbdf;--coroa:#ffc24d;--c0:#ff8261;--c1:#ffc24d;--c2:#5fd6cf;--c3:#bda6ff;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:120px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--noite);color:var(--osso);font:400 18px/1.5 "Alegreya Sans",system-ui,sans-serif;font-variant-numeric:lining-nums;overflow-x:clip}
+h1,h2,h3{font-family:"Grenze Gotisch",Georgia,serif;font-weight:500;line-height:1;margin:0;text-wrap:balance}
+h1{font-size:clamp(44px,7vw,72px)}h2{font-size:clamp(32px,4vw,42px);margin:52px 0 12px}h3{font-size:27px}
+p{margin:0 0 14px;max-width:68ch}
+a{color:var(--coroa);text-underline-offset:3px}
+b,strong{font-weight:700}
+.guia{color:var(--cinza);font-size:19px;margin:10px 0 26px}
+.pular{position:absolute;left:-999px}.pular:focus{left:12px;top:12px;z-index:20;background:var(--coroa);color:var(--noite);padding:10px}
+:focus-visible{outline:3px solid var(--coroa);outline-offset:2px}
+main:focus{outline:none}
+main{max-width:1240px;margin:auto;padding:34px 28px 110px;min-height:80vh}
+
+/* topo */
+.topo{position:sticky;top:0;z-index:10;background:var(--noite);border-bottom:1px solid var(--linha);display:flex;align-items:center;gap:28px;padding:0 28px}
+.marca{font:600 27px/1 "Grenze Gotisch",Georgia,serif;color:var(--osso);text-decoration:none;display:flex;gap:12px;align-items:center;white-space:nowrap;padding:14px 0}
+.eclipse{width:24px;height:24px;border-radius:50%;background:var(--noite);box-shadow:3px 2px 0 var(--coroa),4px 3px 14px #ffc24d99;flex:none}
+nav{display:flex;overflow-x:auto;scrollbar-width:none;margin-left:auto}nav::-webkit-scrollbar{display:none}
+nav a{color:var(--cinza);text-decoration:none;padding:18px 11px 15px;white-space:nowrap;border-bottom:3px solid transparent;font-weight:500}
+nav a:hover{color:var(--osso)}nav a[aria-current]{color:var(--osso);border-color:var(--coroa)}
+nav a:focus-visible{outline-offset:-3px}
+
+/* controles */
+button,input,select,textarea,.bt{font:500 17px/1.3 "Alegreya Sans",system-ui,sans-serif;color:var(--osso);background:var(--penumbra);border:1px solid var(--linha);border-radius:3px;padding:10px 14px;min-height:44px;max-width:100%}
+input,textarea,select{width:100%;font-weight:400}textarea{line-height:1.5;resize:vertical}
+::placeholder{color:#a49cc8;opacity:1}
+button,.bt,select,summary{cursor:pointer}
+button:hover,.bt:hover{background:var(--veu)}
+.bt{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.forte{background:var(--coroa);color:#231a35;border-color:var(--coroa);font-weight:700}.forte:hover{background:#ffd68a}
+button:disabled{opacity:.45;cursor:default}
+.liso{background:none;border-color:transparent;color:var(--coroa);padding-inline:8px;text-decoration:underline;text-underline-offset:3px}
+.linha{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.abas{display:flex;flex-wrap:wrap;gap:0;border:1px solid var(--linha);border-radius:3px;width:max-content;max-width:100%;overflow:hidden}
+.abas button{border:0;border-radius:0;background:none;color:var(--cinza)}.abas button[aria-pressed=true]{background:var(--coroa);color:#231a35;font-weight:700}
+label{display:block;font-weight:500;margin-bottom:16px}label>input,label>select,label>textarea{margin-top:5px}
+label.marca-ok{display:flex;gap:10px;align-items:center}.marca-ok input{width:22px;height:22px;min-height:0;margin:0;accent-color:var(--coroa)}
+.ajuda{color:var(--cinza);font-size:16px}
+#aviso{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:30;background:var(--osso);color:#231a35;border-radius:3px;padding:11px 18px;width:max-content;max-width:92vw;font-weight:500;display:flex;gap:14px;align-items:center}
+#aviso:empty{display:none}#aviso button{min-height:0;padding:4px 10px;background:#231a35;color:var(--osso);border:0}
+
+/* retratos */
+.arte{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;background:var(--veu)}
+svg.arte text{font-family:"Grenze Gotisch",Georgia,serif;font-weight:600}
+.morto .arte{filter:grayscale(1) brightness(.72)}
+
+/* última batalha */
+.cartaz{position:relative;display:grid;grid-template-columns:1fr 1fr;height:clamp(250px,36vw,430px);margin:-34px calc(50% - 50vw) 0;overflow:hidden;background:#000}
+.cartaz .arte{height:100%;aspect-ratio:auto;width:calc(100% + 7vw);object-position:50% 22%}
+.cartaz a{overflow:visible;min-width:0;height:100%}
+.cartaz a:first-of-type{clip-path:polygon(0 0,calc(100% + 5vw) 0,calc(100% - 5vw) 100%,0 100%);z-index:1}
+.cartaz a:last-of-type .arte{margin-left:-7vw}
+.cartaz .disco{position:absolute;left:50%;top:50%;width:clamp(74px,11vw,132px);aspect-ratio:1;border-radius:50%;background:var(--noite);transform:translate(-50%,-50%);z-index:2;box-shadow:0 0 0 2px #fff3cf,0 0 0 5px var(--coroa),0 0 44px 10px #ffb03aaa;display:grid;place-items:center;font:500 clamp(34px,5vw,58px)/1 "Grenze Gotisch",Georgia,serif;color:var(--coroa);pointer-events:none}
+.manchete{display:grid;grid-template-columns:1fr auto;gap:18px 40px;align-items:end;padding:26px 0 40px;border-bottom:1px solid var(--linha);margin-bottom:34px}
+.manchete p{margin:10px 0 0;color:var(--cinza)}
+
+/* seleção de personagem */
+.filtros{display:grid;grid-template-columns:1fr 210px 190px;gap:10px;margin:16px 0}
+.selecao{display:grid;grid-template-columns:330px 1fr;gap:26px;align-items:start}
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(142px,1fr));gap:4px}
+.lutador{position:relative;display:block;color:var(--osso);text-decoration:none;overflow:hidden;background:var(--penumbra)}
+.lutador span{position:absolute;inset:auto 0 0;padding:34px 10px 9px;background:linear-gradient(transparent,#100c28 62%);font:500 22px/1 "Grenze Gotisch",Georgia,serif}
+.lutador:hover,.lutador:focus-visible,.lutador.alvo{outline:3px solid var(--coroa);outline-offset:-3px;z-index:1}
+.previa{position:sticky;top:86px;background:var(--penumbra)}
+.previa .corpo{padding:16px 18px 20px}.previa h2{margin:0 0 4px}
+.vazio{padding:30px;border:1px dashed var(--linha);color:var(--cinza)}
+.placar{color:var(--cinza)}
+
+/* atributos */
+.atributos{margin:14px 0;display:grid;gap:8px}
+.atr{display:grid;grid-template-columns:98px 1fr 58px;align-items:center;gap:10px;line-height:1.2}
+.atr i{height:9px;background:linear-gradient(90deg,var(--cor) var(--v),color-mix(in srgb,var(--cor) 45%,transparent) var(--v) var(--b),#100d28 var(--b))}
+.atr b{text-align:right;font-variant-numeric:lining-nums tabular-nums}.atr small{font-size:15px;color:var(--cor)}
+.c0{--cor:var(--c0)}.c1{--cor:var(--c1)}.c2{--cor:var(--c2)}.c3{--cor:var(--c3)}
+.sit{font-weight:700}.sit.vivo{color:var(--c2)}.sit.morto{color:var(--c0)}.sit.incerto{color:var(--c3)}
+
+/* ficha */
+.ficha{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:44px;align-items:start}
+.ficha h1{margin-bottom:6px}
+.dons{border-top:1px solid var(--linha);margin:24px 0}
+.dons div{display:grid;grid-template-columns:110px 1fr;gap:4px 18px;padding:14px 0;border-bottom:1px solid var(--linha)}
+.dons dt{color:var(--cinza)}.dons dd{margin:0}.dons b{font-size:20px;display:block;line-height:1.2}.dons p{margin:4px 0 0}
+.lutas{list-style:none;padding:0;margin:0}.lutas a{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid var(--linha);color:var(--osso);text-decoration:none}.lutas a:hover{color:var(--coroa)}
+details{border-bottom:1px solid var(--linha)}summary{padding:13px 0;font-weight:700;color:var(--coroa)}details[open]{padding-bottom:16px}
+
+/* roleta */
+.mesa{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:48px;align-items:start}
+.roda{position:relative;width:min(100%,430px);margin:14px auto 18px}
+.roda:before{content:"";position:absolute;left:50%;top:-12px;transform:translateX(-50%);border:13px solid transparent;border-top:24px solid var(--osso);border-bottom:0;z-index:2;filter:drop-shadow(0 2px 2px #0008)}
+.roda svg{display:block;width:100%;transition:transform var(--giro,.75s) cubic-bezier(.12,.65,.12,1)}
+.roda .miolo{position:absolute;inset:31%;border-radius:50%;background:var(--noite);display:grid;place-items:center;font:500 clamp(46px,7vw,72px)/1 "Grenze Gotisch",Georgia,serif;color:var(--coroa);box-shadow:0 0 0 2px #fff3cf,0 0 0 5px var(--coroa),0 0 26px 4px #ffb03a88;transition:box-shadow .3s;font-variant-numeric:lining-nums}
+.roda.caiu .miolo{box-shadow:0 0 0 2px #fff3cf,0 0 0 8px var(--coroa),0 0 60px 20px #ffb03acc}
+.saiu{min-height:112px;text-align:center}.saiu b{font:500 30px/1.05 "Grenze Gotisch",Georgia,serif;display:block;margin-bottom:6px}.saiu p{margin:auto}
+.casas{margin:4px 0 20px;border-top:1px solid var(--linha)}
+.casa{display:grid;grid-template-columns:98px 1fr auto;gap:12px;align-items:center;padding:7px 0;border-bottom:1px solid var(--linha);min-height:58px}
+.casa span{color:var(--cinza)}.casa.vez{background:var(--veu);box-shadow:-10px 0 0 var(--veu),10px 0 0 var(--veu)}
+.casa button{min-height:40px;padding:6px 12px}.casa button[aria-pressed=true]{background:var(--coroa);color:#231a35;font-weight:700}
+.fila{display:flex;flex-wrap:wrap;gap:4px}.fila .lutador{width:112px}.fila .lutador span{font-size:18px;padding:26px 7px 7px}
+
+/* duelo */
+.ringue{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:4px;margin:18px 0}
+.canto{background:var(--penumbra);position:relative}.canto .corpo{padding:12px 14px 16px}.canto h3{margin-bottom:2px}
+.canto .atr{grid-template-columns:88px 1fr 46px;font-size:16px}.canto .lider b{color:var(--coroa)}
+.canto .tirar{position:absolute;right:6px;top:6px;background:#100c28cc}
+.dupla{color:var(--coroa);font-weight:700}
+.dois{display:grid;grid-template-columns:1fr 1fr;gap:0 34px}
+.pedido textarea{font-size:16px}
+
+/* batalhas */
+.cronica{list-style:none;margin:20px 0;padding:0;border-top:1px solid var(--linha)}
+.cronica>li{display:grid;grid-template-columns:62px 1fr auto;gap:6px 18px;align-items:center;padding:16px 0;border-bottom:1px solid var(--linha);position:relative}
+.cronica .num{font:500 40px/1 "Grenze Gotisch",Georgia,serif;color:var(--coroa);font-variant-numeric:lining-nums}
+.cronica h2{margin:0;font-size:29px}.cronica h2 a{color:var(--osso);text-decoration:none}.cronica h2 a:after{content:"";position:absolute;inset:0}.cronica li:hover h2 a{color:var(--coroa)}
+.cronica p{margin:3px 0 0;color:var(--cinza)}.cronica .venceu{color:var(--osso)}
+.rostos{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:2px;width:226px}.rostos .arte{width:54px;height:54px}.rostos .arte.pq{width:35px;height:35px}
+.leitura{display:grid;grid-template-columns:minmax(0,700px) 250px;gap:60px;justify-content:center}
+.indice{position:sticky;top:90px;max-height:calc(100vh - 120px);overflow:auto;font-size:16px}
+.indice button{display:block;text-align:left;background:none;border:0;border-left:2px solid var(--linha);border-radius:0;color:var(--cinza);min-height:0;padding:7px 14px;width:100%;font-size:16px}.indice button:hover{color:var(--osso);border-color:var(--coroa)}
+.relato{font:400 calc(20px*var(--letra,1))/1.65 Alegreya,Georgia,serif;overflow-wrap:break-word}
+.relato p{margin:0 0 1.05em;max-width:none}.relato h1,.relato h2{font-size:1.75em;margin:1.7em 0 .6em}.relato h3{font-size:1.4em;margin:1.4em 0 .5em}
+.relato hr{border:0;height:17px;width:17px;border-radius:50%;margin:1.8em auto;background:var(--noite);box-shadow:2.5px 1.5px 0 var(--coroa)}
+.relato strong{color:#ffe0a3}.relato blockquote{margin:1em 0;padding-left:20px;border-left:3px solid var(--coroa)}
+.relato ul,.relato ol{padding-left:1.3em}.relato table{border-collapse:collapse;font:400 16px/1.4 "Alegreya Sans",sans-serif}.relato td,.relato th{padding:7px 10px;border-bottom:1px solid var(--linha);text-align:left;vertical-align:top}
+.arquivo{font-size:17px}.arquivo article{overflow-x:auto}.arquivo summary{font-family:"Alegreya Sans",sans-serif}
+.passo{display:flex;justify-content:space-between;gap:14px;margin-top:44px;flex-wrap:wrap}
+
+/* catálogo, universo, regras */
+.itens{columns:3 330px;column-gap:40px;margin-top:22px}
+.item{break-inside:avoid;padding:14px 0;border-bottom:1px solid var(--linha);display:grid;grid-template-columns:44px 1fr;gap:0 10px}
+.item .num{font:500 29px/1 "Grenze Gotisch",Georgia,serif;color:var(--coroa);font-variant-numeric:lining-nums}.item b{font-size:20px;line-height:1.2}.item p{margin:4px 0 0}.item .quem{color:var(--cinza);font-size:16px}
+.ocara{background:radial-gradient(circle at 88% 50%,var(--noite) 0 74px,#fff3cf 75px 77px,var(--coroa) 78px 81px,#ffb03a55 82px,transparent 190px),var(--penumbra);padding:30px 260px 20px 30px}.ocara h2{margin:0 0 12px}
+.eras{columns:2 420px;column-gap:50px}.eras section{break-inside:avoid;padding-bottom:18px}.caps{color:var(--cinza);margin:4px 0 6px}
+.texto li{margin-bottom:7px}
+.regras{columns:2 440px;column-gap:56px}.regras section{break-inside:avoid;padding-bottom:26px}.regras h2{margin:0 0 12px}
+.regras dl{display:grid;grid-template-columns:auto 1fr;gap:4px 16px}.regras dt{color:var(--cor);font-weight:700}.regras dd{margin:0}
+.regras table{border-collapse:collapse;margin-bottom:14px}.regras th,.regras td{padding:6px 16px 6px 0;text-align:left;border-bottom:1px solid var(--linha);font-variant-numeric:lining-nums}
+.regras .ranks{text-align:center}
+.passos{padding-left:22px}.passos li{margin-bottom:16px;padding-left:6px}
+.destinos{display:grid;gap:4px;margin:8px 0 22px}.destino{display:grid;grid-template-columns:54px 1fr 130px 190px 1.2fr;gap:12px;align-items:center;background:var(--penumbra);padding-right:12px}.destino .arte{width:54px}.destino label{margin:0}
+
+@media(max-width:1000px){.selecao{grid-template-columns:1fr}.previa{display:none}.leitura{grid-template-columns:minmax(0,700px)}.indice{display:none}.topo{flex-wrap:wrap;gap:0;padding:0 18px}.marca{padding:11px 0 3px}nav{width:calc(100% + 18px);margin:0 -18px 0 -8px;padding-right:34px;-webkit-mask:linear-gradient(90deg,#000 calc(100% - 44px),transparent);mask:linear-gradient(90deg,#000 calc(100% - 44px),transparent)}nav a{padding:10px 9px 8px}}
+@media(max-width:760px){main{padding:24px 18px 90px}.cartaz{margin-top:-24px}.manchete,.ficha,.mesa,.dois{grid-template-columns:1fr}.ficha{gap:22px}.mesa{gap:26px}.manchete{padding-bottom:28px;margin-bottom:26px}
+.filtros{grid-template-columns:1fr 1fr}.filtros input{grid-column:1/3}.grade{grid-template-columns:repeat(3,1fr)}.lutador span{font-size:18px;padding:26px 7px 7px}.abas{width:100%}.abas button{flex:1 1 auto;padding:9px 8px;font-size:16px}
+.cronica>li{grid-template-columns:44px 1fr}.cronica .num{align-self:start;font-size:34px}.rostos{grid-column:2;justify-content:flex-start;width:auto}
+.dons div{grid-template-columns:1fr}.ocara{padding:22px 20px 110px;background:radial-gradient(circle at 50% calc(100% - 52px),var(--noite) 0 30px,#fff3cf 31px 32px,var(--coroa) 33px 35px,#ffb03a55 36px,transparent 90px),var(--penumbra)}
+.ringue{grid-template-columns:1fr 1fr}.canto .atr{grid-template-columns:1fr auto;gap:3px}.canto .atr i{grid-row:2;grid-column:1/3}
+.destino{grid-template-columns:54px 1fr;padding:0 12px 12px 0;align-items:start}.destino>*:nth-child(n+3){grid-column:2}
+.casa{grid-template-columns:84px 1fr auto}.fila .lutador{width:calc(33.33% - 3px)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#151231">
+<meta name="description" content="Personagens, roleta e batalhas das Crônicas do Eclipse.">
+<title>Crônicas do Eclipse</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icone-192.png">
+<link rel="preload" href="fontes/grenze-gotisch.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<a class="pular" href="#conteudo" data-a="pular">Ir para o conteúdo</a>
+<header class="topo">
+  <a class="marca" href="#/"><span class="eclipse" aria-hidden="true"></span>Crônicas do Eclipse</a>
+  <nav id="nav" aria-label="Principal"></nav>
+</header>
+<main id="conteudo" tabindex="-1"><noscript>Ative o JavaScript para abrir o site.</noscript></main>
+<div id="aviso" role="status" aria-live="polite"></div>
+
+<template id="t-universo">
+<h1>Universo</h1>
+<p class="guia">O que permanece depois da arena. Esta página conta quem venceu e quem morreu.</p>
+<div class="ocara">
+  <h2>O cara</h2>
+  <p>Ser Supremo deste mundo, com 20 em todos os atributos. Domina a Manipulação da Realidade Ilimitada, é intangível e empunha a Espada Cortadora de Conceitos.</p>
+  <p>Considerado invencível na era atual, mas sem onipotência. Uma derrota é possível e extremamente improvável. A origem dele permanece desconhecida.</p>
+</div>
+<h2>Da primeira arena ao sino</h2>
+<div class="eras">
+<section><h3>Os pioneiros</h3><p class="caps" data-caps="1-6"></p><p>Miketonson inaugura o Hall. Pisca Pisca sobrevive ao veneno. Gunoman domina a floresta. Pirulindo vence com Força 1. Virgino e Sixman fazem do medo uma arma.</p></section>
+<section><h3>Sobreviver também é uma escolha</h3><p class="caps" data-caps="7-10"></p><p>Verdolezio vence Gordex, depois perde para Dorinho e parte vivo. O retorno de Gordex entre os dois relatos segue sem explicação. Indigo domina a plataforma de petróleo. Prestígio, Garfoman, Alfonso Quadrático e Japonês Amazonense encerram a disputa do Petrel-III com uma trégua.</p></section>
+<section><h3>O predador e a ideia</h3><p class="caps" data-caps="11-16"></p><p>Pirulindo escapa da morte como ideia diante de Indigo. Jagunço, Supercabacim e Ximbiu conquistam suas vagas. Maismais mata Maismenos por uma margem mínima. Podologomax vence Iberê com a Lança do Destino, mas sai aterrorizado.</p></section>
+<section><h3>Eclipse Eterno</h3><p class="caps" data-caps="17-17"></p><p>O cara traz de volta os vices mortos. Doze competidores lutam em seis duplas. Maismenos recebe uma flecha por Superkriolo, que derruba Gyroflex em forma de tigre. Os parceiros recebem passivas, entram individualmente no Hall e se despedem com respeito, sabendo que serão rivais.</p></section>
+<section><h3>O pacto</h3><p class="caps" data-caps="18-18"></p><p>Um demônio eleva o QI de Podologomax de 1 a 10. Matar alguém poderoso em 24 horas garantiria a mudança e outra passiva. Maismenos aceita o golpe inevitável para imobilizar o ciborgue e atravessar seu núcleo. O cara só aparece depois. A proteção de ressurreição de uma semana permanece intacta.</p></section>
+<section><h3>As mil badaladas</h3><p class="caps" data-caps="19-19"></p><p>Figamesdasilva para o tempo, solta o sino do santuário sobre Tyranus e perfura seu olho direito. A Quimera usa a lança como distração e vence, com um braço fraturado e um chifre partido. No Mundo dos Mortos, o anjo encontra Podologomax.</p></section>
+</div>
+<h2>Mundo dos Mortos</h2>
+<p>Quem morre deixa imediatamente o Hall. Só um evento definido na história pode trazer de volta uma pessoa, um grupo ou todos. Voltar à vida não garante vaga automática.</p>
+<div class="fila" data-lista="morto"></div>
+<h2>Destino sem confirmação</h2>
+<p>Foram vistos caídos, feridos ou eliminados no Eclipse. Alguns sofreram golpes possivelmente fatais, mas a eliminação sozinha não confirma a morte.</p>
+<div class="fila" data-lista="incerto"></div>
+<h2>Questões em aberto</h2>
+<ul class="texto"><li>Quem ofereceu o pacto a Podologomax?</li><li>O que acontecerá com a Lança do Destino, deixada na cinza?</li><li>Indigo evoluiu após a vitória técnica? Ainda é uma ideia em discussão, sem bônus concedido.</li><li>Pirulindo voltará com um corpo transcendido? Também em discussão.</li></ul>
+</template>
+
+<template id="t-regras">
+<h1>Regras da arena</h1>
+<p class="guia">Edição I. O nome do universo ainda é provisório.</p>
+<div class="regras">
+<section><h2>Ficha e bônus</h2>
+<p>Um poder, uma raça, uma passiva, um artefato e quatro atributos independentes de 1 a 20. Atributos naturais não mudam com revisões. Some os bônus ativos depois, mesmo acima de 20: Força 20 com Manoplas do Trovão vira 22. Efeitos condicionais só valem enquanto a condição durar.</p>
+<dl><dt class="c0">Força</dt><dd>Esforço e impacto.</dd><dt class="c1">Resistência</dt><dd>Tolerância a dano e esforço.</dd><dt class="c2">Velocidade</dt><dd>Deslocamento e reação física.</dd><dt class="c3">QI</dt><dd>Planejamento, leitura e criatividade.</dd></dl>
+<p>Ranks naturais opcionais, de E a S:</p>
+<table class="ranks"><tr><th>E</th><th>D</th><th>C</th><th>B</th><th>A</th><th>S</th></tr><tr><td>1–4</td><td>5–8</td><td>9–12</td><td>13–16</td><td>17–19</td><td>20</td></tr></table></section>
+<section><h2>QI na narrativa</h2>
+<table><tr><th>1–2</th><td>Predomínio do instinto</td></tr><tr><th>3–5</th><td>Raciocínio simples</td></tr><tr><th>6–8</th><td>Abaixo da média</td></tr><tr><th>9–11</th><td>Inteligência comum</td></tr><tr><th>12–14</th><td>Acima da média</td></tr><tr><th>15–17</th><td>Gênio estratégico</td></tr><tr><th>18–19</th><td>Inteligência extraordinária</td></tr><tr><th>20</th><td>Genialidade máxima</td></tr></table>
+<p>Acima de 20, o bônus amplia a capacidade sem garantir informação ou acertos.</p></section>
+<section><h2>Corpo e poder</h2>
+<p>Traços raciais dão capacidades naturais. O gigante de Força 2 perde para o anão de Força 20 numa disputa muscular. Seu peso pode favorecer uma queda ou bloquear uma passagem. Qualquer vantagem circunstancial precisa aparecer na cena e não altera a ficha.</p>
+<p>Os limites do catálogo valem para novos personagens. Raça, artefato, treino e ambiente determinam a execução dentro dos limites: um estrategista usa o campo de força como rampa, um lutador instintivo ergue a mesma barreira como escudo.</p>
+<p>Cada turno dá uma ação relevante e uma rodada oferece essa oportunidade a todos. Recargas sem unidade contam rodadas completas. Valores de dano orientam a narrativa, sem uma fórmula universal de vida.</p></section>
+<section><h2>Como narrar</h2>
+<p>Arena aleatória e todos contra todos por padrão. Defina duplas, condições de vitória e exceções antes da luta.</p>
+<p>História cinematográfica com diálogos, personalidades persistentes, desgaste, lesões, improviso, alianças e traições coerentes. Sem favoritismo, títulos que entreguem resultados ou poderes inventados para salvar alguém. O resultado aparece no fim, com uma explicação técnica da decisão.</p>
+<p>Uma luta até a morte exige morte. Tréguas e vitórias técnicas precisam ser compatíveis com o evento. No Eclipse, cair do disco eliminava. A proteção de Maismenos permite ressuscitar depois de morrer, sem impedir a derrota.</p></section>
+<section><h2>Evoluções</h2>
+<p>Uma conquista pode abrir uma evolução por sorteio ou concessão direta vinculada à história. Registre evento, efeito, duração e mudança antes de aplicá-la. Superkriolo ganhou Ecolocalização e Maismenos ganhou Fôlego Infinito. Mudanças de catálogo nunca valem para trás.</p></section>
+</div>
+<h2>Arquivo histórico</h2>
+<p>Documentos de épocas anteriores, guardados como foram escritos.</p>
+<div class="arquivo relato" data-arquivo></div>
+</template>
+
+<script src="dados/catalogo.js"></script>
+<script src="dados/personagens.js"></script>
+<script src="dados/batalhas.js"></script>
+<script src="dados/relatos.js"></script>
+<script src="dados/arquivo.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

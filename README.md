@@ -1,1 +1,33 @@
-# cronicas-do-eclipse
+# Crônicas do Eclipse
+
+Site da brincadeira: https://wruthing.github.io/cronicas-do-eclipse/
+
+- **Hall**: todos os personagens, com busca e filtros.
+- **Roleta**: sorteia fichas novas.
+- **Duelo**: compara lutadores e monta o pedido da batalha para colar no chat.
+- **Batalhas**: relatos completos e registro de batalhas novas.
+- **Catálogo, Universo e Regras**: tudo o que vale na arena.
+- **Compartilhar**: leva o que foi criado em um aparelho para o site ou para outra pessoa.
+
+## Publicar personagens e batalhas novas
+
+1. No site, abra **Compartilhar** e toque em **Copiar dados**.
+2. Abra [`dados/novidades.json`](https://github.com/Wruthing/cronicas-do-eclipse/edit/main/dados/novidades.json), selecione tudo e cole por cima.
+3. Toque em **Commit changes**. O site muda para todos em um ou dois minutos.
+
+Para seu amigo também publicar, convide a conta dele em **Settings, Collaborators**.
+
+## Onde fica cada coisa
+
+| Arquivo | Conteúdo |
+| --- | --- |
+| `dados/personagens.js` | Fichas dos personagens |
+| `dados/batalhas.js` | Lista das batalhas, participantes e vencedores |
+| `dados/relatos.js` | Texto completo das batalhas |
+| `dados/catalogo.js` | Poderes, raças, passivas e artefatos da roleta |
+| `dados/arquivo.js` | Documentos de épocas anteriores |
+| `dados/novidades.json` | O que foi publicado pela tela Compartilhar |
+| `retratos/` | Imagens dos personagens |
+| `index.html` | Textos de Universo e Regras |
+
+Não precisa instalar nada. As fontes Grenze Gotisch, Alegreya e Alegreya Sans usam a licença SIL Open Font License 1.1.
